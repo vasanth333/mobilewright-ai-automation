@@ -5,6 +5,6 @@ export const androidDevice = {
   platform: 'android',
   deviceType: 'emulator',
   // Matches the device name "Pixel 9 Pro", not the AVD id Pixel_9_Pro.
-  deviceName: /Pixel 9 Pro/,
+  deviceName: /^Pixel 9 Pro$/,
   osVersion: '16',
 } as const satisfies MobilewrightUseOptions;

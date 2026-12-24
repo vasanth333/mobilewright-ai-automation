@@ -1,5 +1,5 @@
 // App under test: Sauce Labs sample app 2.7.1, qa build (SPEC §3).
-// Files live in the git-ignored apps/ folder; the README has the download command.
+// Files live in the git-ignored apps/ folder; SPEC §3 has the download command.
 // Other APP_ENVs add their builds here once real builds exist.
 import { resolve } from 'node:path';
 

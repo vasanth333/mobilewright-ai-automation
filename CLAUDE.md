@@ -9,13 +9,15 @@ Cross-platform mobile test framework: Mobilewright 1.3.0 + TypeScript, one suite
 ```bash
 npx mobilewright doctor                       # check Android + iOS setup
 emulator -avd Pixel_9_Pro                     # start Android emulator
-xcrun simctl boot "iPhone 16 Pro"             # start iOS 18.2 simulator (no window needed)
-npm test                                      # run all tests (mobilewright test)
-npx mobilewright test --project android       # one platform (projects arrive in phase 1)
-npx mobilewright test --project ios
+xcrun simctl boot "iPhone 14"                 # start iOS 17.5 simulator (D12; iOS is parked)
+npm run test:android                          # Android tests
+npm run test:ios                              # iOS tests
+npm test                                      # both platforms, one after the other
+npm run typecheck                             # tsc --noEmit
 npx mobilewright show-report                  # open the HTML report
-npx tsc --noEmit                              # type-check
 ```
+
+The npm scripts set `APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1` (D13, D22). Plain `npx mobilewright test` stops with an error unless you set them yourself.
 
 Devices must already be running before a test run (SPEC D5). To run both platforms at once, run the two `--project` commands side by side, each with 1 worker (SPEC D7). App files: see SPEC §3 for the download command. Add the Allure command here once phase 1 chooses it.
 

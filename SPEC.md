@@ -25,7 +25,7 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 | D7 | Parallel runs | Android and iOS run at the same time as two commands, one per `--project`, each with 1 worker. Without `--project`, both platforms run one after the other in one command | Halves the run time. A worker is not tied to a platform, so 2 workers in one command could both wait for the same device and hit `allocationTimeout` |
 | D8 | Git | `git init` right after approval. The first commit holds `requirements.md`, `SPEC.md` and `CLAUDE.md` | Every code change after that can be reviewed |
 | D9 | Android device | Local emulator first | From `requirements.md` |
-| D10 | iOS device | Local Simulator, iPhone 16 Pro, iOS 18.2, no signing | No real iPhone and no paid Apple account |
+| D10 | iOS device | Local Simulator, no signing. Was iPhone 16 Pro, iOS 18.2; **replaced by the D12 fallback, iPhone 14, iOS 17.5**, after taps missed (§16) | No real iPhone and no paid Apple account |
 | D11 | Retries | 1 retry locally. A test that passes only on the retry is reported as flaky. Replaces "no retries locally" in `requirements.md`. Confirmed in the second interview | A test only counts as flaky if it passes on a retry, so flaky reporting needs at least 1 |
 | D12 | iOS tap offset | If Mobilewright taps miss on the iPhone 16 Pro (§16), switch the `ios` project to the iPhone 14 simulator with iOS 17.5. Only `config/devices/ios.ts` changes. No offset workaround in code. Report the offset to mobilecli | That screen is exactly 390×844, the size the app lays itself out for, so the offset should disappear without tricky code |
 | D13 | Setting `APP_ENV` and `EXECUTION` | npm scripts set them openly, e.g. `APP_ENV=qa EXECUTION=local mobilewright test --project android`. Running without them stops with a clear error. `.env` is only for future secrets | Every run shows its settings, and nothing hides in a local file a reviewer cannot see |
@@ -36,7 +36,7 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 | D18 | MCP now | `.mcp.json` with `@mobilewright/mcp` 1.1.0 is added now, not in phase 3. Claude drives devices through MCP (launch, tap, type, screenshots, screen tree) until you say "cli". Test runs still never use MCP. Agents and skills stay in phase 3 | Your instruction |
 | D19 | Timeouts | Test 60 s, `expect` 10 s, `actionTimeout` 10 s, `appLaunchTimeout` 30 s. `allocationTimeout` stays about 60 s (§6) | The defaults (5 s for actions and assertions, 20 s for launch) are tight for a simulator on a MacBook Air. Option names checked in `mobilewright/dist/config.d.ts` |
 | D20 | Modules | `package.json` has `"type": "module"`. Exact versions, lockfile committed | One module system for config, source and tests |
-| D21 | Lint and format | `strict` TypeScript, ESLint (with typescript-eslint) and Prettier. Lint must catch a missing `await` (floating promises), `test.only`, and `test`/`expect` imported from `@mobilewright/test` outside `src/fixtures`. TypeScript is pinned to 6.0.x for this (D27) | These mistakes break mobile tests silently |
+| D21 | Lint and format | `strict` TypeScript, ESLint (with typescript-eslint) and Prettier. Lint must catch a missing `await` (floating promises), `test.only`, and `test`/`expect` imported from `@mobilewright/test` outside `src/fixtures`. `@playwright/test` is allowed only in `src/flows` (for `test.step`) and as `import type`; in `tests/` it would silently drop the Mobilewright fixtures. TypeScript is pinned to 6.0.x for this (D27) | These mistakes break mobile tests silently |
 | D22 | Telemetry | Every npm script sets `DO_NOT_TRACK=1`. `.mcp.json` sets `MOBILEMCP_DISABLE_TELEMETRY=1` | Both names checked in the installed packages (`mobilewright/dist/telemetry.js`, `@mobilenext/mobile-mcp`) |
 | D23 | Git workflow | From phase 1: one short branch per change, a pull request, and a human review before it reaches `main`. Until the GitHub repo exists, a branch you review locally and merge | Every change is reviewed, not only AI changes |
 | D24 | Definition of done | A test is done when it passes 3 runs in a row on both platforms, lint and typecheck pass, it has a requirement ID, tags and a description, and it has been reviewed | "Stable" becomes a check you can repeat |
@@ -73,8 +73,8 @@ gh release download 2.7.1 --repo saucelabs/sample-app-mobile --dir apps \
 
 | | Android | iOS |
 |---|---|---|
-| Device | Emulator `Pixel_9_Pro` (Android 16) | Simulator iPhone 16 Pro, iOS 18.2 |
-| Start | `emulator -avd Pixel_9_Pro` | `xcrun simctl boot "iPhone 16 Pro"` (iOS 18.2 runtime) |
+| Device | Emulator `Pixel_9_Pro` (Android 16) | Simulator iPhone 14, iOS 17.5 (D12; not run yet, iOS is parked) |
+| Start | `emulator -avd Pixel_9_Pro` | `xcrun simctl boot "iPhone 14"` (iOS 17.5 runtime) |
 | Window | Emulator window | Optional. Xcode 27.3 uses `DeviceHub.app`, not `Simulator.app` |
 | Agent | Not needed | mobilecli DeviceKit runner `com.mobilenext.devicekit-iosUITests.xctrunner` 1.0.29 (installed). No WebDriverAgent |
 
@@ -115,7 +115,7 @@ Exact versions in `package.json`, pinned in phase 1 step 1 (2026-12-24):
 | `bundleId` | `com.swaglabsmobileapp` | `com.saucelabs.SwagLabsMobileApp` |
 | `installApps` | the APK | the Simulator zip |
 | `deviceType` | `emulator` | `simulator` |
-| `deviceName`, `osVersion` | from `config/devices/android.ts` (`/Pixel 9 Pro/`, matched against the device name, not the AVD id `Pixel_9_Pro`) | from `config/devices/ios.ts` (`/iPhone 16 Pro/`, `"18.2"`; fallback `/iPhone 14/`, `"17.5"` per D12) |
+| `deviceName`, `osVersion` | from `config/devices/android.ts` (`/^Pixel 9 Pro$/`, matched against the device name, not the AVD id `Pixel_9_Pro`) | from `config/devices/ios.ts` (`/iPhone 14$/`, `"17.5"`, the D12 fallback) |
 
 **Shared, in the top-level `use`:**
 
@@ -192,9 +192,9 @@ Rules:
 
 App-state approach (chosen 2026-12-24): **install once, relaunch before every test, reset state through the app.**
 
-1. Install the app once per run (`installApps`). Mobilewright installs it only if it is not installed yet.
+1. Install the app once per run (`installApps`). Mobilewright remembers installs in memory only, so it reinstalls the app on the first test of every run, even if it is already on the device; later tests in the run skip the install.
 2. Relaunch before every test (`autoAppLaunch: true`): Mobilewright's `device` fixture stops the app if it is running, then launches it, and waits up to `appLaunchTimeout` for the foreground.
-3. Wait for the Login screen explicitly (`LoginScreen.waitUntilShown()`, called first in `LoginFlow.loginAs()`), so a failed launch reads as "Login screen not shown", not as a failed fill. Never use fixed sleeps.
+3. Wait for the Login screen explicitly: the `loginScreen` fixture calls `LoginScreen.waitUntilShown()` before handing the screen to a test or flow, so a failed launch reads as "Login screen not shown", not as a failed fill. Never use fixed sleeps. This wait is only valid right after launch: on Android the Login elements stay in the tree after login (§16).
 4. Reach the starting state through the app: a relaunch always opens Login, and logging in empties the cart. Tests that start logged in use the `loggedIn` fixture (phase 2), which logs in through the screens. The app has no backend, so there are no API shortcuts.
 5. The Allure report shows the app version and device (§12), so a stale build is visible.
 6. Never clear app data or reinstall per test. `clearData()` is unreliable on real iPhones and reinstalls on Sauce Labs iOS, and this app keeps no state that needs it. If a future test needs it, it becomes a fixture for that test only, on Android and simulators only.

@@ -1,5 +1,6 @@
 // Sample app users by role, qa environment (SPEC §10, D28).
 // `secret_sauce` is the app's public demo password, not a real secret, so it stays in code.
+// Only qa exists today; when a second APP_ENV arrives, key these users on `appEnv` from config/env.ts.
 
 export type UserRole = 'standard' | 'lockedOut' | 'problem';
 

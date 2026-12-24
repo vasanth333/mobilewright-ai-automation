@@ -18,7 +18,10 @@
     "typescript-eslint": "8.77.0"
   },
   "scripts": {
-    "test": "mobilewright test"
+    "test": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test",
+    "test:android": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test --project android",
+    "test:ios": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test --project ios",
+    "typecheck": "tsc --noEmit"
   },
   "type": "module"
 }
