@@ -12,6 +12,8 @@
   },
   "include": [
     "mobilewright.config.ts",
+    "config/**/*.ts",
+    "src/**/*.ts",
     "tests/**/*.ts"
   ]
 }

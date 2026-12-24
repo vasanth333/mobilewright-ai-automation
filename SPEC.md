@@ -137,9 +137,11 @@ All app, device and environment values come from `config/`, not from the config 
 
 **npm scripts (phase 1):** `test:android`, `test:ios`, one that starts both commands at the same time (D7), `test:smoke`, `lint`, `typecheck` and `report` (opens the main report). Each test script sets `APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1` itself (D13, D22).
 
-To verify in phase 1:
-- whether Mobilewright starts an offline device by itself (D5 expects that it does not);
-- what the error says when no device matches.
+Checked in phase 1 step 2 (2026-12-24):
+- Mobilewright does not start an offline device (D5 holds). With no matching device the test fails in about 2 s with `no device matches criteria {...}`, listing platform, name pattern, type and OS version.
+- On failure the Android run attached the screenshot, view tree, video and error context.
+- The `ios` project uses the D12 fallback (iPhone 14, iOS 17.5), because the iPhone 16 Pro check failed (§16). It has not run yet; iOS is parked.
+- `mobilewright screenshot` also loads the config, so it needs `APP_ENV` and `EXECUTION` set as well. `show-report` does not.
 
 ## 7. Environments
 
