@@ -2,7 +2,7 @@
 
 Status: **approved 2026-12-24**, amended the same day after a review (D7 changed, D11 added, §6 and §12 made precise). A second interview on gaps added D12–D18, **approved 2026-12-24**. A final checklist review added D19–D29, **approved 2026-12-24**.
 
-**Current phase: 1.** Phase 0 was completed on 2026-12-24 (§15). The iOS tap-offset check ran on 2026-12-24 (§16). iOS was parked, then **resumed on 2026-12-24** on the iPhone 14, iOS 18.2 (D12): AUTH-01 passes on both platforms. Phase 1 step 6 (README, LICENSE) is still open. **Built ahead of phase 2, on your request (2026-12-24):** the checkout test CHK-01 (§11), on branch `phase-2/checkout`.
+**Current phase: 2.** Phase 0 was completed on 2026-12-24 (§15). The iOS tap-offset check ran on 2026-12-24 (§16). iOS was parked, then **resumed on 2026-12-24** on the iPhone 14, iOS 18.2 (D12). **Phase 1 was completed on 2026-12-24**: AUTH-01 passes on both platforms and shows in Allure; `README.md` and `LICENSE` exist, and every README command was run and works. Phase 2 has started with the checkout test CHK-01 (§11), built ahead of time on your request.
 
 Source: `requirements.md`, plus the decisions from the interview on 2026-12-24. Where this spec and `requirements.md` differ, this spec wins.
 
@@ -313,8 +313,8 @@ What each may change (D16):
 | Document | When | Contents |
 |---|---|---|
 | `CLAUDE.md` | Right after this spec is approved, before any code | Commands, folder layout, layer rules, `byId()` rule, test data rules, "never do" rules |
-| `README.md` | Phase 1 | Setup on a Mac, running Android and iOS, opening the Allure report, common problems, app download, an architecture diagram, and a screenshot of a real report (D17) |
-| `LICENSE` | Phase 1 | MIT (D17) |
+| `README.md` | Phase 1 (done) | Setup on a Mac, running Android and iOS, opening the Allure report, common problems, app download, an architecture diagram, and a screenshot of a real report (D17) |
+| `LICENSE` | Phase 1 (done) | MIT (D17) |
 | `.claude/agents/`, `.claude/skills/` | Phase 3 | Based on the real code |
 
 - `CLAUDE.md` stays under 100 lines and links to this spec instead of repeating it.
@@ -328,7 +328,7 @@ What each may change (D16):
 |---|---|---|
 | Approval | `CLAUDE.md`, `git init`, first commit | Spec approved and committed |
 | 0 | Device checks | All phase 0 items below are done |
-| 1 | Pinned versions, `"type": "module"`, two-project config, `config/`, `byId()`, fixtures, test data, Allure, ESLint and Prettier, npm scripts, one login test, `README.md`, `LICENSE` | Login test passes on Android, then on iOS, shows in Allure (or in HTML, per D14), and meets D24 |
+| 1 | Pinned versions, `"type": "module"`, two-project config, `config/`, `byId()`, fixtures, test data, Allure, ESLint and Prettier, npm scripts, one login test, `README.md`, `LICENSE` | Login test passes on Android, then on iOS, shows in Allure (or in HTML, per D14), and meets D24. **Done 2026-12-24** |
 | 2 | Listing, details, sorting, cart, checkout, validation, negative, `problem_user` known-bug, keyboard, back button, background and end-to-end tests; `@smoke` tag | About 30 tests, each meeting D24. Started early: CHK-01 (checkout, one product) passes once on each platform and once on both at the same time; not yet 3 runs in a row (D24) |
 | 3 | Agents, Execution skill (MCP was added early, D18) | A generated test passes review without a rewrite |
 | Later | Sauce Labs execution (D1), more `APP_ENV`s, CI | Not scheduled |
