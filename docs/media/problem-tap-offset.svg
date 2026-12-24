@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 680" width="100%" role="img" aria-labelledby="t d"><title id="t">Problem solved: iOS taps landed in the wrong place</title><desc id="d">Before: on the iPhone 16 Pro simulator, 402 by 874 points, the screen tree reported the Username field 12 points right and 26 to 30 points lower than drawn, so the tap missed and the field stayed empty. After: on the iPhone 14 simulator, 390 by 844 points, the reported position matches the field, the tap lands and standard_user is typed.</desc>
+<style>.s{font-family:ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace}
+.fb{transform-box:fill-box;transform-origin:center}
+.tw{transform:translateX(400px)}
+@keyframes a1{0%,8%{opacity:0}11%,97%{opacity:1}99%,100%{opacity:0}}.a1{animation:a1 10s  infinite}
+@keyframes a2{0%,18%{opacity:0;transform:scale(.3)}19.2%{opacity:.85;transform:scale(.6)}23%,100%{opacity:0;transform:scale(1.7)}}.a2{animation:a2 10s  infinite}
+@keyframes a3{0%,18%{opacity:0}21%,97%{opacity:1}99%,100%{opacity:0}}.a3{animation:a3 10s  infinite}
+@keyframes a4{0%,24%{transform:scale(0)}26%{transform:scale(1.15)}27.2%,97%{transform:scale(1)}99%,100%{transform:scale(0)}}.a4{animation:a4 10s  infinite}
+@keyframes a5{0%,24%{opacity:0}27%,97%{opacity:1}99%,100%{opacity:0}}.a5{animation:a5 10s  infinite}
+@keyframes a6{0%,49%{transform:none;animation-timing-function:steps(13)}60%,97%{transform:translateX(226px)}99%,100%{transform:none}}.a6{animation:a6 10s  infinite}
+@keyframes a7{0%,36%{opacity:0}39%,97%{opacity:1}99%,100%{opacity:0}}.a7{animation:a7 10s  infinite}
+@keyframes a8{0%,45%{opacity:0;transform:scale(.3)}46.2%{opacity:.85;transform:scale(.6)}50%,100%{opacity:0;transform:scale(1.7)}}.a8{animation:a8 10s  infinite}
+@keyframes a9{0%,64%{transform:scale(0)}66%{transform:scale(1.15)}67.2%,97%{transform:scale(1)}99%,100%{transform:scale(0)}}.a9{animation:a9 10s  infinite}
+@keyframes a10{0%,64%{opacity:0}67%,97%{opacity:1}99%,100%{opacity:0}}.a10{animation:a10 10s  infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect width="1280" height="680" rx="20" fill="#17223b"/>
+<text x="270" y="46" class="s" font-size="22" font-weight="700" fill="#f4f1e8" text-anchor="middle" xml:space="preserve">Before · iPhone 16 Pro</text><text x="270" y="76" class="s" font-size="22" fill="#a9b6d3" text-anchor="middle" xml:space="preserve">402 × 874 pt</text><rect x="120" y="92" width="300" height="500" rx="40" fill="#0a1020" stroke="#9cc4ff" stroke-width="2.5"/>
+<clipPath id="cl"><rect x="130" y="102" width="280" height="480" rx="31"/></clipPath><g clip-path="url(#cl)"><rect x="130" y="102" width="280" height="480" fill="#eef0f6"/>
+<text x="270" y="202" class="s" font-size="26" font-weight="800" fill="#17223b" text-anchor="middle" xml:space="preserve">Swag Labs</text>
+<rect x="150" y="252" width="240" height="50" rx="8" fill="#ffffff" stroke="#c3c9d8"/>
+<rect x="150" y="342" width="240" height="50" rx="8" fill="#ffffff" stroke="#c3c9d8"/><text x="164" y="375" class="s" font-size="22" fill="#7d879c" xml:space="preserve">Password</text>
+<rect x="150" y="424" width="240" height="56" rx="10" fill="#17223b"/><text x="270" y="460" class="s" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">LOGIN</text><text x="164" y="285" class="s" font-size="22" fill="#7d879c" xml:space="preserve">Username</text>
+<rect class="a1" x="164" y="282" width="240" height="50" rx="8" fill="none" stroke="#ffb347" stroke-width="3" stroke-dasharray="9 7"/>
+<circle class="fb a2" cx="284" cy="307" r="28" fill="#ffb347" opacity="0"/>
+<circle cx="284" cy="307" r="7" fill="#ffb347" class="a3"/>
+</g><rect x="236" y="110" width="68" height="18" rx="9" fill="#0a1020"/>
+<g class="fb a4"><circle cx="464" cy="277" r="24" fill="#ff7d7d" stroke="#17223b" stroke-width="4.8"/><path d="M455.6 268.6l16.799999999999997 16.799999999999997M472.4 268.6l-16.799999999999997 16.799999999999997" stroke="#17223b" stroke-width="4.363636363636363" stroke-linecap="round"/></g>
+<g class="a5"><text x="270" y="650" class="s" font-size="22" fill="#ff7d7d" text-anchor="middle" xml:space="preserve">Tap missed: field stays empty</text></g><text x="1010" y="46" class="s" font-size="22" font-weight="700" fill="#f4f1e8" text-anchor="middle" xml:space="preserve">After · iPhone 14</text><text x="1010" y="76" class="s" font-size="22" fill="#a9b6d3" text-anchor="middle" xml:space="preserve">390 × 844 pt</text><rect x="860" y="102" width="300" height="480" rx="40" fill="#0a1020" stroke="#9cc4ff" stroke-width="2.5"/>
+<clipPath id="cr"><rect x="870" y="112" width="280" height="460" rx="31"/></clipPath><g clip-path="url(#cr)"><rect x="870" y="112" width="280" height="460" fill="#eef0f6"/>
+<text x="1010" y="212" class="s" font-size="26" font-weight="800" fill="#17223b" text-anchor="middle" xml:space="preserve">Swag Labs</text>
+<rect x="890" y="262" width="240" height="50" rx="8" fill="#ffffff" stroke="#c3c9d8"/>
+<rect x="890" y="352" width="240" height="50" rx="8" fill="#ffffff" stroke="#c3c9d8"/><text x="904" y="385" class="s" font-size="22" fill="#7d879c" xml:space="preserve">Password</text>
+<rect x="890" y="434" width="240" height="56" rx="10" fill="#17223b"/><text x="1010" y="470" class="s" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">LOGIN</text>
+<clipPath id="ut"><rect x="890" y="262" width="240" height="50" rx="8"/></clipPath>
+<g clip-path="url(#ut)"><text x="904" y="295" class="m" font-size="22" fill="#17223b" xml:space="preserve">standard_user</text><rect class="a6 tw" x="902" y="265" width="226" height="44" fill="#ffffff"/></g>
+<rect class="a7" x="890" y="262" width="240" height="50" rx="8" fill="none" stroke="#ffb347" stroke-width="3" stroke-dasharray="9 7"/>
+<circle class="fb a8" cx="1010" cy="287" r="28" fill="#ffb347" opacity="0"/>
+</g><rect x="976" y="120" width="68" height="18" rx="9" fill="#0a1020"/>
+<g class="fb a9"><circle cx="1204" cy="287" r="24" fill="#9cc4ff" stroke="#17223b" stroke-width="4.8"/><path d="M1193.92 287l7.199999999999999 7.92 13.440000000000001-14.879999999999999" fill="none" stroke="#17223b" stroke-width="4.363636363636363" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="a10"><text x="1010" y="650" class="s" font-size="22" fill="#f4f1e8" text-anchor="middle" xml:space="preserve">Positions match: text typed</text></g><text x="640" y="250" class="s" font-size="22" fill="#a9b6d3" text-anchor="middle" xml:space="preserve">Screen tree reported</text>
+<text x="640" y="284" class="s" font-size="22" font-weight="700" fill="#f4f1e8" text-anchor="middle" xml:space="preserve">12 pt right,</text><text x="640" y="318" class="s" font-size="22" font-weight="700" fill="#f4f1e8" text-anchor="middle" xml:space="preserve">26–30 pt lower</text>
+<rect x="532" y="372" width="44" height="30" rx="6" fill="none" stroke="#ffb347" stroke-width="3" stroke-dasharray="9 7"/><text x="590" y="395" class="s" font-size="22" fill="#a9b6d3" xml:space="preserve">reported</text>
+<rect x="532" y="420" width="44" height="30" rx="6" fill="#ffffff" stroke="#c3c9d8"/><text x="590" y="443" class="s" font-size="22" fill="#a9b6d3" xml:space="preserve">drawn</text>
+<text x="640" y="500" class="s" font-size="22" fill="#a9b6d3" text-anchor="middle" xml:space="preserve">offset drawn larger</text><text x="640" y="530" class="s" font-size="22" fill="#a9b6d3" text-anchor="middle" xml:space="preserve">than scale</text>
+</svg>

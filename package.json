@@ -34,7 +34,8 @@
     "run:ios": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 RESULTS_NAME=ios mobilewright test --project=ios",
     "test:all": "npm run -s clean:results && scripts/test-all.sh",
     "record": "npm run -s clean:results && rm -rf test-results && scripts/record.sh",
-    "recordings": "scripts/make-recordings.sh"
+    "recordings": "scripts/make-recordings.sh",
+    "readme-media": "node --experimental-strip-types --no-warnings scripts/readme-media.ts"
   },
   "type": "module"
 }
