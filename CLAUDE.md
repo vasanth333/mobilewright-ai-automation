@@ -22,8 +22,8 @@ Devices must already be running before a test run (SPEC D5). To run both platfor
 ## Folder layout
 
 ```text
-config/          env.ts, apps.ts, devices.ts
-src/platform/    by-id.ts
+config/          env.ts, apps.ts, devices/android.ts, devices/ios.ts
+src/platform/    by-id.ts, device-logs.ts
 src/screens/     one class per screen
 src/components/  header, menu, product card
 src/flows/       login, shopping, checkout
@@ -44,10 +44,27 @@ apps/            git-ignored app files
 
 ## byId() rule
 
-- `src/platform/by-id.ts` is the **only** code that knows the platform difference:
-  Android uses `getByLabel(id)` and iOS uses `getByTestId(id)`.
-- The `ids` fixture is the only fixture that reads `platform`.
+- `src/platform/` is the **only** code that knows the platform difference.
+  `by-id.ts`: Android uses `getByLabel(id)` and iOS uses `getByTestId(id)`. `device-logs.ts`: failure logs (SPEC D29).
+- Only the `ids` and device-log fixtures read `platform`.
 - Products all share `test-ADD TO CART`: find the product card by name first, then the button inside it.
+
+## Locators and assertions
+
+- Locator order: `byId()`, then role and name, then text. No coordinates. Avoid `nth()`: filter repeated items by content.
+- Use auto-retrying assertions (`await expect(locator).toBeVisible()`), and keep them in tests.
+
+## Naming and annotations
+
+- Files `login.screen.ts`, `checkout.flow.ts`, `login.spec.ts`. Classes `LoginScreen`, `CheckoutFlow`. Elements `usernameInput`, `loginButton`. Methods start with a verb.
+- One `test.describe` per feature. Every test has a title, tags (`@regression`, plus `@smoke` on key tests), a requirement ID such as `AUTH-01`, a description, and an Allure feature and severity.
+- Every public flow method runs inside `test.step` and has a one-line TSDoc. No passwords in step titles.
+
+## Workflow
+
+- One short branch per change, reviewed by a person before `main` (SPEC D23).
+- Done = passes 3 runs in a row on both platforms, lint and typecheck pass, has ID, tags and description, reviewed (SPEC D24).
+- Fix a flaky test or quarantine it with `@quarantine` and a reason. Never hide it.
 
 ## Test data rules
 

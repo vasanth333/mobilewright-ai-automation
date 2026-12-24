@@ -2,7 +2,10 @@
   "mcpServers": {
     "mobilewright": {
       "command": "npx",
-      "args": ["-y", "@mobilewright/mcp@1.1.0"]
+      "args": ["-y", "@mobilewright/mcp@1.1.0"],
+      "env": {
+        "MOBILEMCP_DISABLE_TELEMETRY": "1"
+      }
     }
   }
 }

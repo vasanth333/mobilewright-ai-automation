@@ -1,6 +1,6 @@
 # SPEC: Mobile Automation Framework
 
-Status: **approved 2026-12-24**, amended the same day after a review (D7 changed, D11 added, §6 and §12 made precise). A second interview on gaps added D12–D18, **approved 2026-12-24**.
+Status: **approved 2026-12-24**, amended the same day after a review (D7 changed, D11 added, §6 and §12 made precise). A second interview on gaps added D12–D18, **approved 2026-12-24**. A final checklist review added D19–D29, **approved 2026-12-24**.
 
 **Current phase: 1.** Phase 0 was completed on 2026-12-24 (§15). Before writing anything else in phase 1, check the iOS tap-offset risk in §16.
 
@@ -27,13 +27,24 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 | D9 | Android device | Local emulator first | From `requirements.md` |
 | D10 | iOS device | Local Simulator, iPhone 16 Pro, iOS 18.2, no signing | No real iPhone and no paid Apple account |
 | D11 | Retries | 1 retry locally. A test that passes only on the retry is reported as flaky. Replaces "no retries locally" in `requirements.md`. Confirmed in the second interview | A test only counts as flaky if it passes on a retry, so flaky reporting needs at least 1 |
-| D12 | iOS tap offset | If Mobilewright taps miss on the iPhone 16 Pro (§16), switch the `ios` project to the iPhone 14 simulator with iOS 17.5. Only `config/devices.ts` changes. No offset workaround in code. Report the offset to mobilecli | That screen is exactly 390×844, the size the app lays itself out for, so the offset should disappear without tricky code |
+| D12 | iOS tap offset | If Mobilewright taps miss on the iPhone 16 Pro (§16), switch the `ios` project to the iPhone 14 simulator with iOS 17.5. Only `config/devices/ios.ts` changes. No offset workaround in code. Report the offset to mobilecli | That screen is exactly 390×844, the size the app lays itself out for, so the offset should disappear without tricky code |
 | D13 | Setting `APP_ENV` and `EXECUTION` | npm scripts set them openly, e.g. `APP_ENV=qa EXECUTION=local mobilewright test --project android`. Running without them stops with a clear error. `.env` is only for future secrets | Every run shows its settings, and nothing hides in a local file a reviewer cannot see |
 | D14 | Report fallback | If Allure does not work with the Mobilewright runner, Mobilewright's HTML report becomes the main report (with JUnit), and Allure is revisited later. No custom adapter | HTML already shows steps, screenshots and retries; nothing custom to maintain |
 | D15 | Phase 2 scope | The 7 core areas, plus product sorting, a `@smoke` tag on about 5 key tests, and `problem_user` as 1–2 tests marked as known bugs. About 30 tests | Sorting is stable on both platforms; known-bug tests show defect thinking without making the suite red |
 | D16 | Agent limits | Fixed per agent in §13. No agent changes config, fixtures, `byId()`, dependencies or `CLAUDE.md`, and no agent commits or pushes | Small, clear limits make AI changes easy to review |
 | D17 | Portfolio | Public GitHub repo, MIT license. README with an architecture diagram and a screenshot of a real report | Readers look at the README first; the license makes reuse clear |
 | D18 | MCP now | `.mcp.json` with `@mobilewright/mcp` 1.1.0 is added now, not in phase 3. Claude drives devices through MCP (launch, tap, type, screenshots, screen tree) until you say "cli". Test runs still never use MCP. Agents and skills stay in phase 3 | Your instruction |
+| D19 | Timeouts | Test 60 s, `expect` 10 s, `actionTimeout` 10 s, `appLaunchTimeout` 30 s. `allocationTimeout` stays about 60 s (§6) | The defaults (5 s for actions and assertions, 20 s for launch) are tight for a simulator on a MacBook Air. Option names checked in `mobilewright/dist/config.d.ts` |
+| D20 | Modules | `package.json` has `"type": "module"`. Exact versions, lockfile committed | One module system for config, source and tests |
+| D21 | Lint and format | `strict` TypeScript, ESLint (with typescript-eslint) and Prettier. Lint must catch a missing `await` (floating promises), `test.only`, and `test`/`expect` imported from `@mobilewright/test` outside `src/fixtures`. TypeScript is pinned to 6.0.x for this (D27) | These mistakes break mobile tests silently |
+| D22 | Telemetry | Every npm script sets `DO_NOT_TRACK=1`. `.mcp.json` sets `MOBILEMCP_DISABLE_TELEMETRY=1` | Both names checked in the installed packages (`mobilewright/dist/telemetry.js`, `@mobilenext/mobile-mcp`) |
+| D23 | Git workflow | From phase 1: one short branch per change, a pull request, and a human review before it reaches `main`. Until the GitHub repo exists, a branch you review locally and merge | Every change is reviewed, not only AI changes |
+| D24 | Definition of done | A test is done when it passes 3 runs in a row on both platforms, lint and typecheck pass, it has a requirement ID, tags and a description, and it has been reviewed | "Stable" becomes a check you can repeat |
+| D25 | Extra phase 2 areas | Keyboard (`screen.keyboard`), back button (`screen.goBack()` / `pressButton('BACK')`; `@android-only` unless it also works on iOS), and sending the app to the background and back. Mobilewright 1.3.0 has no background API; the plan is `pressButton('HOME')` then `device.launchApp()`, checked in phase 2. These are added to D15, not a replacement | From the final checklist |
+| D26 | Device config | One file per platform: `config/devices/android.ts` and `config/devices/ios.ts`, each with `platform`, `deviceType`, `deviceName` and `osVersion`. No hard-coded device IDs | The D12 fallback touches one small file |
+| D27 | TypeScript version | TypeScript 6.0.x (6.0.3 today), not 7.1.2. Move to 7 when typescript-eslint supports it | typescript-eslint 8.77 supports TypeScript below 6.1 only, and the missing-`await` rule needs it |
+| D28 | Test data format | Typed TypeScript files (`users.ts`, `products.ts`, `customers.ts`), not JSON. The public password `secret_sauce` stays in `users.ts`; it is not a real secret | The compiler checks the data, so no runtime check and no extra dependency are needed |
+| D29 | Device logs | On failure, a fixture attaches device logs using `adb logcat` (Android) or `xcrun simctl spawn <id> log show` (iOS). The platform-specific code lives in `src/platform/`, next to `byId()` | Mobilewright 1.3.0 has no device-log API; `src/platform/` stays the only code that knows the platform difference |
 
 ## 3. App under test
 
@@ -79,7 +90,8 @@ Pin exact versions in `package.json`. Today it uses `^` ranges from the scaffold
 |---|---|
 | `mobilewright` | 1.3.0 |
 | `@mobilewright/test` | 1.3.0 |
-| `typescript` | 7.1.2 |
+| `typescript` | 6.0.x (D27); 7.1.2 is installed today and is replaced in phase 1 |
+| `eslint`, `typescript-eslint`, `eslint-plugin-playwright`, `prettier` | Choose in phase 1 (D21) |
 | `@types/node` | 26.6.12 |
 | `allure-playwright`, `allure` (3.x) | Choose in phase 1, after checking they work with the Mobilewright runner |
 
@@ -98,7 +110,7 @@ Pin exact versions in `package.json`. Today it uses `^` ranges from the scaffold
 | `bundleId` | `com.swaglabsmobileapp` | `com.saucelabs.SwagLabsMobileApp` |
 | `installApps` | the APK | the Simulator zip |
 | `deviceType` | `emulator` | `simulator` |
-| `deviceName`, `osVersion` | from `config/devices.ts` (`/Pixel 9 Pro/`, matched against the device name, not the AVD id `Pixel_9_Pro`) | from `config/devices.ts` (`/iPhone 16 Pro/`, `"18.2"`; fallback `/iPhone 14/`, `"17.5"` per D12) |
+| `deviceName`, `osVersion` | from `config/devices/android.ts` (`/Pixel 9 Pro/`, matched against the device name, not the AVD id `Pixel_9_Pro`) | from `config/devices/ios.ts` (`/iPhone 16 Pro/`, `"18.2"`; fallback `/iPhone 14/`, `"17.5"` per D12) |
 
 **Shared, in the top-level `use`:**
 
@@ -106,17 +118,19 @@ Pin exact versions in `package.json`. Today it uses `^` ranges from the scaffold
 - `screenshot: 'only-on-failure'`.
 - `video: 'retain-on-failure'`, local only. The runtime supports it, but `MobilewrightUseOptions` has no `video` field, so a plain `defineConfig` gives a type error. In phase 1, choose the smallest workaround (for example a typed spread) and add a comment saying why.
 - `allocationTimeout`: about 60 s, not the 15-minute default, so a device that is not running fails fast (D5). This is safe because each command has 1 worker (D7), so no test waits behind another for the device.
+- `actionTimeout: 10_000`, `appLaunchTimeout: 30_000` (D19).
 
 **Top level only:**
 
 - `workers: 1` (D7), `retries: 1` (D11).
+- `timeout: 60_000`, `expect: { timeout: 10_000 }` (D19).
 - `autoAppLaunch: true`: Mobilewright quits and relaunches the app before each test.
 - `viewTree: 'on-failure'`.
 - `reporter`: Allure, HTML, and JUnit with `outputFile: 'results/junit.xml'`, all written by the same run.
 
 All app, device and environment values come from `config/`, not from the config file itself.
 
-**npm scripts (phase 1):** one for each platform (`--project android`, `--project ios`), and one that starts both commands at the same time (D7). Each script sets `APP_ENV=qa EXECUTION=local` itself (D13).
+**npm scripts (phase 1):** `test:android`, `test:ios`, one that starts both commands at the same time (D7), `test:smoke`, `lint`, `typecheck` and `report` (opens the main report). Each test script sets `APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1` itself (D13, D22).
 
 To verify in phase 1:
 - whether Mobilewright starts an offline device by itself (D5 expects that it does not);
@@ -141,8 +155,8 @@ Layers: tests > flows > screens and components > `byId()` > Mobilewright
 
 ```text
 mobilewright.config.ts
-config/            env.ts, apps.ts, devices.ts
-src/platform/      by-id.ts — the only place that knows Android uses label and iOS uses test ID
+config/            env.ts, apps.ts, devices/android.ts, devices/ios.ts
+src/platform/      by-id.ts, device-logs.ts — the only code that knows Android and iOS differ
 src/screens/       one class per screen
 src/components/    header, menu, product card
 src/flows/         login, shopping, checkout
@@ -151,7 +165,7 @@ src/data/          users, products, customers
 tests/             auth, catalog, cart, checkout, e2e
 apps/              git-ignored APK and simulator zip
 .claude/           agents and skills (phase 3)
-.mcp.json          Mobilewright MCP (phase 3)
+.mcp.json          Mobilewright MCP (added early, D18)
 .env.example       setting names only
 CLAUDE.md
 README.md
@@ -164,7 +178,7 @@ Rules:
 - Tests contain no locators, platform checks or launch code.
 - There is one class per screen for both platforms. No separate Android and iOS classes.
 - No large base class, and no custom wrappers around tap, fill or expect.
-- `byId(id)` returns `screen.getByLabel(id)` on Android and `screen.getByTestId(id)` on iOS. Nothing else checks the platform.
+- `byId(id)` returns `screen.getByLabel(id)` on Android and `screen.getByTestId(id)` on iOS. Device-log capture (D29) is the only other platform-specific code. Nothing outside `src/platform/` checks the platform.
 - The scaffolder's `tests/example.spec.ts` (it expects "Welcome", which the app never shows) is deleted in phase 1.
 
 ## 9. App launch, isolation and fixtures
@@ -179,7 +193,7 @@ Tests import `test` and `expect` from `src/fixtures`, never from `@mobilewright/
 | Fixture | Gives the test |
 |---|---|
 | `device`, `screen`, `app` | Built into Mobilewright; not rebuilt |
-| `ids` | `byId()` for the current platform; the only fixture that reads `platform` |
+| `ids` | `byId()` for the current platform. With the device-log fixture (D29), the only fixtures that read `platform` |
 | `loginScreen`, `products`, `cart` and others | One object per screen, created only when asked for |
 | `loginFlow`, `shoppingFlow`, `checkoutFlow` | Multi-step journeys built from screens |
 | `users` | Users for the current `APP_ENV`, typed by role |
@@ -212,12 +226,13 @@ About 30 shared tests (D15):
 - Negative scenarios
 - End-to-end journeys
 - `problem_user`: 1–2 tests marked as known bugs (for example wrong product images), so they are reported but do not fail the suite
+- Keyboard, back button, and app in background and back (D25)
 
-Tags:
+Tags and annotations:
 
-- `@smoke` on about 5 key tests (for example login, add to cart, checkout) for a fast check, with its own npm script.
+- `@regression` on every test. `@smoke` also on about 5 key tests (for example login, add to cart, checkout) for a fast check, with its own npm script.
 - `@android-only` / `@ios-only` for a feature on one platform only.
-- Tests are labelled with `feature` and `severity` for Allure.
+- One `test.describe` per feature. Every test has a title, a requirement ID such as `AUTH-01`, a description, and an Allure `feature` and `severity`.
 
 Not in phase 2: drag-and-drop to cart and the menu extras (web view, about, reset app state). They are the flakiest areas.
 
@@ -225,10 +240,10 @@ Not in phase 2: drag-and-drop to cart and the menu extras (web view, about, rese
 
 - Allure is the main report. HTML is for quick local debugging. JUnit is for other tools later.
 - If Allure does not work with the Mobilewright runner, HTML becomes the main report with JUnit, and Allure is revisited later (D14).
-- The Allure environment shows the platform, `APP_ENV` and `EXECUTION`.
+- The Allure environment shows the platform, device, app version, `APP_ENV` and `EXECUTION`.
 - `allure-results` is cleared before each run by a `pretest` npm script, so old results are not mixed in.
-- On failure, attach a screenshot and the view tree. Keep local video on failure (§6).
-- Flaky tests (passed only on the retry, D11) are reported separately from failures.
+- On failure, attach a screenshot, the view tree and the device logs (§16). Keep local video on failure (§6).
+- Flaky tests (passed only on the retry, D11) are reported separately from failures. A flaky test is then fixed, or quarantined: tagged `@quarantine` with the reason in an annotation, and left out of normal runs with `grepInvert`.
 - `.gitignore` already covers `apps/`, `allure-results/`, `allure-report/`, `results/`, `test-results/`, `mobilewright-report/`, `.env*` (except `.env.example`), `.claude/settings.local.json` and `.DS_Store`.
 
 ## 13. Claude Code integration (phase 3)
@@ -273,8 +288,8 @@ What each may change (D16):
 |---|---|---|
 | Approval | `CLAUDE.md`, `git init`, first commit | Spec approved and committed |
 | 0 | Device checks | All phase 0 items below are done |
-| 1 | Pinned versions, two-project config, `config/`, `byId()`, fixtures, test data, Allure, one login test, `README.md`, `LICENSE` | Login test passes on Android, then on iOS, and shows in Allure (or in HTML, per D14) |
-| 2 | Listing, details, sorting, cart, checkout, validation, negative, `problem_user` known-bug and end-to-end tests; `@smoke` tag | About 30 tests, stable over repeated runs |
+| 1 | Pinned versions, `"type": "module"`, two-project config, `config/`, `byId()`, fixtures, test data, Allure, ESLint and Prettier, npm scripts, one login test, `README.md`, `LICENSE` | Login test passes on Android, then on iOS, shows in Allure (or in HTML, per D14), and meets D24 |
+| 2 | Listing, details, sorting, cart, checkout, validation, negative, `problem_user` known-bug, keyboard, back button, background and end-to-end tests; `@smoke` tag | About 30 tests, each meeting D24 |
 | 3 | Agents, Execution skill (MCP was added early, D18) | A generated test passes review without a rewrite |
 | Later | Sauce Labs execution (D1), more `APP_ENV`s, CI | Not scheduled |
 
@@ -307,6 +322,8 @@ Notes:
 | `video` is not in Mobilewright's config type | Type error in the config | Small typed workaround with a comment (§6); remove it when Mobilewright adds the field |
 | The app is deprecated | No fixes from Sauce Labs | Work around app bugs in flows, and record them |
 | iOS locale is `en-IN`, not `en-US` | Dates or number formats may differ | Assert on IDs and fixed text, not formatted values |
+| typescript-eslint 8.77 supports TypeScript below 6.1 only | The missing-`await` rule could not run on TypeScript 7 (D21) | Resolved: pin TypeScript 6.0.x (D27) |
+| Mobilewright 1.3.0 has no device-log API | No device logs on failure (§12) | Shell out to `adb` / `simctl` from `src/platform/` (D29). Check in phase 1 how a fixture gets the simulator or emulator ID |
 
 ## 17. Out of scope
 
@@ -316,6 +333,7 @@ Notes:
 - CI/CD and GitHub Actions
 - Self-healing locators during a run
 - Cucumber
+- Visual, performance and accessibility testing
 
 ## 18. Working rules
 
