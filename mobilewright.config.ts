@@ -5,6 +5,10 @@ import { androidDevice, androidDeviceSummary } from './config/devices/android';
 import { iosDevice, iosDeviceSummary } from './config/devices/ios';
 import { appEnv, execution } from './config/env'; // stops the run if APP_ENV or EXECUTION is missing (D13)
 
+// Each platform's npm script sets RESULTS_NAME (android / ios), so the two runs never overwrite each other's results.
+// Running both projects in one command without a script writes to "all-projects".
+const resultsName = process.env.RESULTS_NAME ?? 'all-projects';
+
 // Mobilewright records video at runtime, but MobilewrightUseOptions has no `video` field (SPEC §6).
 // Remove this cast when Mobilewright adds the field.
 const localVideo = { video: 'retain-on-failure' } as MobilewrightUseOptions;
@@ -21,11 +25,11 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { open: 'never' }],
-    ['junit', { outputFile: 'results/junit.xml' }],
+    ['junit', { outputFile: `results/${resultsName}/junit.xml` }],
     [
       'allure-playwright',
       {
-        resultsDir: 'allure-results',
+        resultsDir: `allure-results/${resultsName}`,
         // Hide annotations that are not Allure metadata (e.g. Mobilewright's device.*) instead of showing them as steps.
         reportAnnotations: false,
         environmentInfo: {

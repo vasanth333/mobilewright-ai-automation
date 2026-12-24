@@ -2,7 +2,7 @@
 
 Status: **approved 2026-12-24**, amended the same day after a review (D7 changed, D11 added, §6 and §12 made precise). A second interview on gaps added D12–D18, **approved 2026-12-24**. A final checklist review added D19–D29, **approved 2026-12-24**.
 
-**Current phase: 1.** Phase 0 was completed on 2026-12-24 (§15). The iOS tap-offset check ran on 2026-12-24 (§16). **iOS is parked**: phase 1 continues on Android only until you resume iOS.
+**Current phase: 1.** Phase 0 was completed on 2026-12-24 (§15). The iOS tap-offset check ran on 2026-12-24 (§16). iOS was parked, then **resumed on 2026-12-24** on the iPhone 14, iOS 18.2 (D12): AUTH-01 passes on both platforms.
 
 Source: `requirements.md`, plus the decisions from the interview on 2026-12-24. Where this spec and `requirements.md` differ, this spec wins.
 
@@ -25,9 +25,9 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 | D7 | Parallel runs | Android and iOS run at the same time as two commands, one per `--project`, each with 1 worker. Without `--project`, both platforms run one after the other in one command | Halves the run time. A worker is not tied to a platform, so 2 workers in one command could both wait for the same device and hit `allocationTimeout` |
 | D8 | Git | `git init` right after approval. The first commit holds `requirements.md`, `SPEC.md` and `CLAUDE.md` | Every code change after that can be reviewed |
 | D9 | Android device | Local emulator first | From `requirements.md` |
-| D10 | iOS device | Local Simulator, no signing. Was iPhone 16 Pro, iOS 18.2; **replaced by the D12 fallback, iPhone 14, iOS 17.5**, after taps missed (§16) | No real iPhone and no paid Apple account |
+| D10 | iOS device | Local Simulator, no signing. Was iPhone 16 Pro, iOS 18.2; **replaced by the D12 fallback, iPhone 14, iOS 18.2**, after taps missed (§16) | No real iPhone and no paid Apple account |
 | D11 | Retries | 1 retry locally. A test that passes only on the retry is reported as flaky. Replaces "no retries locally" in `requirements.md`. Confirmed in the second interview | A test only counts as flaky if it passes on a retry, so flaky reporting needs at least 1 |
-| D12 | iOS tap offset | If Mobilewright taps miss on the iPhone 16 Pro (§16), switch the `ios` project to the iPhone 14 simulator with iOS 17.5. Only `config/devices/ios.ts` changes. No offset workaround in code. Report the offset to mobilecli | That screen is exactly 390×844, the size the app lays itself out for, so the offset should disappear without tricky code |
+| D12 | iOS tap offset | Taps miss on the iPhone 16 Pro (§16, confirmed twice on 2026-12-24), so the `ios` project uses the **iPhone 14 simulator with iOS 18.2**. First planned with iOS 17.5; that runtime was deleted to free disk space, and the iPhone 14 is 390×844 on any iOS version. Only `config/devices/ios.ts` changed. No offset workaround in code. The iPhone 16 Pro offset is a known issue, to be reported to mobilecli | The iPhone 14 screen is exactly 390×844, the size the app lays itself out for, so the offset should disappear without tricky code |
 | D13 | Setting `APP_ENV` and `EXECUTION` | npm scripts set them openly, e.g. `APP_ENV=qa EXECUTION=local mobilewright test --project android`. Running without them stops with a clear error. `.env` is only for future secrets | Every run shows its settings, and nothing hides in a local file a reviewer cannot see |
 | D14 | Report fallback | If Allure does not work with the Mobilewright runner, Mobilewright's HTML report becomes the main report (with JUnit), and Allure is revisited later. No custom adapter | HTML already shows steps, screenshots and retries; nothing custom to maintain |
 | D15 | Phase 2 scope | The 7 core areas, plus product sorting, a `@smoke` tag on about 5 key tests, and `problem_user` as 1–2 tests marked as known bugs. About 30 tests | Sorting is stable on both platforms; known-bug tests show defect thinking without making the suite red |
@@ -73,8 +73,8 @@ gh release download 2.7.1 --repo saucelabs/sample-app-mobile --dir apps \
 
 | | Android | iOS |
 |---|---|---|
-| Device | Emulator `Pixel_9_Pro` (Android 16) | Simulator iPhone 14, iOS 17.5 (D12; not run yet, iOS is parked) |
-| Start | `emulator -avd Pixel_9_Pro` | `xcrun simctl boot "iPhone 14"` (iOS 17.5 runtime) |
+| Device | Emulator `Pixel_9_Pro` (Android 16) | Simulator iPhone 14, iOS 18.2 (D12) |
+| Start | `emulator -avd Pixel_9_Pro` | `xcrun simctl boot "iPhone 14"` (iOS 18.2 runtime; with several iPhone 14 simulators, boot by device ID) |
 | Window | Emulator window | Optional. Xcode 27.3 uses `DeviceHub.app`, not `Simulator.app` |
 | Agent | Not needed | mobilecli DeviceKit runner `com.mobilenext.devicekit-iosUITests.xctrunner` 1.0.29 (installed). No WebDriverAgent |
 
@@ -115,7 +115,7 @@ Exact versions in `package.json`, pinned in phase 1 step 1 (2026-12-24):
 | `bundleId` | `com.swaglabsmobileapp` | `com.saucelabs.SwagLabsMobileApp` |
 | `installApps` | the APK | the Simulator zip |
 | `deviceType` | `emulator` | `simulator` |
-| `deviceName`, `osVersion` | from `config/devices/android.ts` (`/^Pixel 9 Pro$/`, matched against the device name, not the AVD id `Pixel_9_Pro`) | from `config/devices/ios.ts` (`/iPhone 14$/`, `"17.5"`, the D12 fallback) |
+| `deviceName`, `osVersion` | from `config/devices/android.ts` (`/^Pixel 9 Pro$/`, matched against the device name, not the AVD id `Pixel_9_Pro`) | from `config/devices/ios.ts` (`/^iPhone 14$/`, `"18.2"`, the D12 fallback) |
 
 **Shared, in the top-level `use`:**
 
@@ -131,18 +131,25 @@ Exact versions in `package.json`, pinned in phase 1 step 1 (2026-12-24):
 - `timeout: 60_000`, `expect: { timeout: 10_000 }` (D19).
 - `autoAppLaunch: true`: Mobilewright quits and relaunches the app before each test.
 - `viewTree: 'on-failure'`.
-- `reporter`: Allure, HTML, and JUnit with `outputFile: 'results/junit.xml'`, all written by the same run.
+- `reporter`: Allure, HTML, and JUnit, all written by the same run. Allure writes to `allure-results/<platform>` and JUnit to `results/<platform>/junit.xml`, where `<platform>` comes from `RESULTS_NAME`, set by each platform's npm script. HTML keeps only the latest run.
 
 All app, device and environment values come from `config/`, not from the config file itself.
 
 **npm scripts (phase 1):** `test:android`, `test:ios`, one that starts both commands at the same time (D7), `test:smoke`, `lint`, `typecheck` and `report` (opens the main report). Each test script sets `APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1` itself (D13, D22).
 
-Added in phase 1 steps 3–5: `test`, `test:android`, `test:ios`, `test:smoke` (`--grep @smoke`; add `-- --project=android` for one platform), `typecheck`, `lint`, `format`, `format:check`, `report`, and `clean:results` (run first by each test script). **The script that runs both platforms at the same time waits until iOS resumes**: two commands in parallel would both clear and write the same `allure-results`, so it needs a separate results folder per platform, and it cannot be tested without an iOS device.
+Added in phase 1 steps 3–5: `test`, `test:android`, `test:ios`, `test:smoke` (`--grep @smoke`; add `-- --project=android` for one platform), `typecheck`, `lint`, `format`, `format:check`, `report`, and `clean:results` (run first by each test script).
+
+Updated when iOS resumed (2026-12-24):
+- `run:android` / `run:ios` run one platform and write its own results folder, without clearing anything.
+- `test:android` / `test:ios` clear all results, then run one platform.
+- `test:all` (and `test`) clears all results, then runs `scripts/test-all.sh`: Android, then iOS, continuing if one fails and exiting non-zero if either failed. `test:smoke` does the same with `--grep @smoke`. Extra arguments go to both platforms.
+- `report` builds one Allure report from every folder under `allure-results/`.
+- Both platforms at the same time (D7) is now possible by hand, with `npm run run:android` and `npm run run:ios` in two terminals, because the results folders are separate. No script for it: on the MacBook Air this load makes Android flaky (§16).
 
 Checked in phase 1 step 2 (2026-12-24):
 - Mobilewright does not start an offline device (D5 holds). With no matching device the test fails in about 2 s with `no device matches criteria {...}`, listing platform, name pattern, type and OS version.
 - On failure the Android run attached the screenshot, view tree, video and error context.
-- The `ios` project uses the D12 fallback (iPhone 14, iOS 17.5), because the iPhone 16 Pro check failed (§16). It has not run yet; iOS is parked.
+- The `ios` project uses the D12 fallback (iPhone 14, iOS 18.2), because the iPhone 16 Pro check failed (§16). Verified when iOS resumed: reported positions match the screen, and AUTH-01 passes.
 - `mobilewright screenshot` also loads the config, so it needs `APP_ENV` and `EXECUTION` set as well. `show-report` does not.
 
 ## 7. Environments
@@ -262,10 +269,11 @@ Not in phase 2: drag-and-drop to cart and the menu extras (web view, about, rese
   - `reportAnnotations: false` hides other annotations, such as Mobilewright's `device.*`, instead of showing them as steps.
   - On failure Allure gets the screenshot, view tree, video and error context.
   - The environment section comes from the reporter's `environmentInfo`: `APP_ENV`, `EXECUTION`, app version, and both device summaries from `config/devices/`.
-  - `npm run report` runs `allure generate allure-results --clean --open`. The test scripts clear `allure-results`, `allure-report` and `results` first (`pre` scripts), so old results are never mixed in.
+  - `npm run report` runs `allure generate allure-results/* --clean --open`: one report for both platforms, each grouped under its own `parentSuite`. The test scripts clear `allure-results`, `allure-report` and `results` first, so old results are never mixed in (§6).
+  - Checked on iOS too (2026-12-24): a failing test attaches the screenshot, view tree, video and error context. Device logs are not attached yet; that needs the D29 fixture.
 - The test scripts use `--project=android` (with `=`): `--project` takes several values, so with a space, a file path passed after it is read as a project name.
 - The Allure environment shows the platform, device, app version, `APP_ENV` and `EXECUTION`.
-- `allure-results` is cleared before each run by a `pretest` npm script, so old results are not mixed in.
+- `allure-results` is cleared at the start of each test script, so old results are not mixed in.
 - On failure, attach a screenshot, the view tree and the device logs (§16). Keep local video on failure (§6).
 - Flaky tests (passed only on the retry, D11) are reported separately from failures. A flaky test is then fixed, or quarantined: tagged `@quarantine` with the reason in an annotation, and left out of normal runs with `grepInvert`.
 - `.gitignore` already covers `apps/`, `allure-results/`, `allure-report/`, `results/`, `test-results/`, `mobilewright-report/`, `.env*` (except `.env.example`), `.claude/settings.local.json` and `.DS_Store`.
@@ -338,9 +346,11 @@ Notes:
 
 | Risk | Impact | Plan |
 |---|---|---|
-| **iOS element positions are offset.** On the iPhone 16 Pro simulator (402×874 pt), the tree reports the app's root view at (12, 30) with size 390×844. Every element's rect is about that much lower and to the right of where it is drawn, so tapping the reported centre misses the text fields. The app also draws under the status bar. Found in phase 0 | Mobilewright taps may miss on iOS, so every iOS test fails | First task in phase 1: one tap/fill on `test-Username` through Mobilewright. If it misses, switch to the iPhone 14 simulator with iOS 17.5 (D12), and report it upstream to mobilecli. **Result 2026-12-24:** confirmed. A Mobilewright `fill()` on `test-Username` left the field empty on the iPhone 16 Pro. The iPhone 14 / iOS 17.5 run did not start: mobilecli could not install its DeviceKit agent because the disk was full. Retry it when iOS resumes |
+| **iOS element positions are offset.** On the iPhone 16 Pro simulator (402×874 pt), the tree reports the app's root view at (12, 30) with size 390×844. Every element's rect is about that much lower and to the right of where it is drawn, so tapping the reported centre misses the text fields. The app also draws under the status bar. Found in phase 0 | Mobilewright taps may miss on iOS, so every iOS test fails | First task in phase 1: one tap/fill on `test-Username` through Mobilewright. If it misses, switch to the iPhone 14 simulator with iOS 17.5 (D12), and report it upstream to mobilecli. **Result 2026-12-24:** confirmed. A Mobilewright `fill()` on `test-Username` left the field empty on the iPhone 16 Pro. The iPhone 14 / iOS 17.5 run did not start: mobilecli could not install its DeviceKit agent because the disk was full. **Resumed 2026-12-24:** confirmed again on the iPhone 16 Pro (reported 12 pt right and about 26–30 pt lower than drawn). On the iPhone 14, iOS 18.2 (390×844), reported positions match the screen and AUTH-01 passes 3 of 3. **Known issue:** the iPhone 16 Pro offset stays open; a mobilecli bug report is drafted |
+| iOS shows a "Type English and Hindi" keyboard tip the first time a field is focused (simulator region en-IN) | It could cover the bottom half of the screen and swallow taps | Seen on 2026-12-24; it did not block AUTH-01 (3 of 3). If it ever does, dismiss it once on the simulator (device setup), not in code |
+| **Android `fill()` races under heavy load.** `fill()` taps the field and types at once, without waiting for focus. With the emulator and the simulator both busy (load average about 13 on the MacBook Air), the password was typed into the Username field | AUTH-01 failed 3 runs on Android right after the iOS runs, then passed as the load fell | Open (2026-12-24). Do not run both platforms at the same time on this machine; options in the phase 1 iOS results |
 | Gboard's "Try out your stylus" sheet opens on the Android emulator when a field is tapped, and swallows the next tap | The second `fill()` types into the wrong field; login fails every time | Device setup, not code: `adb shell settings put secure stylus_handwriting_enabled 0`. Verified 2026-12-24: login passed 3 of 3 after it. README lists it as an emulator setup step |
-| Low disk space (about 2 GB free on 2026-12-24) | Agent installs and app installs fail with `no space left on device` | Free space before iOS resumes |
+| Low disk space (about 2 GB free on 2026-12-24) | Agent installs and app installs fail with `no space left on device` | Resolved: 16–17 GB free when iOS resumed. Keep several GB free |
 | On Android, the Login screen elements (`test-Username`, `test-LOGIN`) stay in the tree after login, under the Products screen | "Wait for the Login screen" by element existence gives a false result | Screens wait for a visible element that belongs only to that screen, e.g. `test-PRODUCTS` |
 | Allure's Playwright reporter may not work with the Mobilewright runner | No main report | Resolved in phase 1 step 4: it works (§12) |
 | The Android emulator shut down twice during setup | Failed runs | Fail fast (short `allocationTimeout`); README explains how to start it |

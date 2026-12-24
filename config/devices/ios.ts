@@ -1,10 +1,10 @@
-// Local iOS Simulator (SPEC §4, D26). iOS is parked (SPEC status line).
-// The iPhone 16 Pro (iOS 18.2) was dropped per D12: Mobilewright taps miss on it (SPEC §16).
-// The iPhone 14 below is the D12 fallback and has not been run yet.
+// Local iOS Simulator (SPEC §4, D12, D26). Start it with: xcrun simctl boot "iPhone 14"
+// iPhone 14 is 390x844 pt, the size the app lays itself out for. On the iPhone 16 Pro (402x874)
+// the screen tree reports every element offset from where it is drawn, so taps miss (SPEC §16).
 import type { MobilewrightUseOptions } from 'mobilewright';
 
 const name = 'iPhone 14';
-const osVersion = '17.5';
+const osVersion = '18.2';
 
 export const iosDevice = {
   platform: 'ios',

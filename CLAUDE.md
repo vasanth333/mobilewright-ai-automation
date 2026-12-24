@@ -9,11 +9,11 @@ Cross-platform mobile test framework: Mobilewright 1.3.0 + TypeScript, one suite
 ```bash
 npx mobilewright doctor                       # check Android + iOS setup
 emulator -avd Pixel_9_Pro                     # start Android emulator
-xcrun simctl boot "iPhone 14"                 # start iOS 17.5 simulator (D12; iOS is parked)
+xcrun simctl boot "iPhone 14"                 # start iOS 18.2 simulator (D12)
 npm run test:android                          # Android tests
 npm run test:ios                              # iOS tests
-npm test                                      # both platforms, one after the other
-npm run test:smoke -- --project=android       # @smoke tests on one platform
+npm run test:all                              # Android then iOS, one report (also: npm test)
+npm run test:smoke                            # @smoke tests, Android then iOS
 npm run lint                                  # ESLint (missing awaits, test.only, wrong imports)
 npm run format                                # Prettier (format:check to only check)
 npm run typecheck                             # tsc --noEmit
@@ -23,7 +23,7 @@ npx mobilewright show-report                  # open the HTML report
 
 The npm scripts set `APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1` (D13, D22). Plain `npx mobilewright test` stops with an error unless you set them yourself.
 
-Devices must already be running before a test run (SPEC D5). To run both platforms at once, run the two `--project` commands side by side, each with 1 worker (SPEC D7). App files: see SPEC §3 for the download command. Each test script clears old results first.
+Devices must already be running before a test run (SPEC D5). Avoid running both platforms at once on this machine: Android gets flaky under the load (SPEC §16). App files: see SPEC §3 for the download command. Each test script clears old results first.
 
 ## Folder layout
 
@@ -36,6 +36,7 @@ src/flows/       login, shopping, checkout
 src/fixtures/    test + expect with screens, flows, users
 src/data/        users, products, customers
 tests/           auth, catalog, cart, checkout, e2e
+scripts/         test-all.sh (Android then iOS)
 apps/            git-ignored app files
 ```
 

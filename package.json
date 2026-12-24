@@ -18,20 +18,19 @@
     "typescript-eslint": "8.77.0"
   },
   "scripts": {
-    "test": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test",
-    "test:android": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test --project=android",
-    "test:ios": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test --project=ios",
+    "test": "npm run -s test:all",
+    "test:android": "npm run -s clean:results && npm run -s run:android --",
+    "test:ios": "npm run -s clean:results && npm run -s run:ios --",
     "typecheck": "tsc --noEmit",
     "clean:results": "rm -rf allure-results allure-report results",
-    "pretest": "npm run -s clean:results",
-    "pretest:android": "npm run -s clean:results",
-    "pretest:ios": "npm run -s clean:results",
-    "report": "allure generate allure-results --clean --open",
+    "report": "allure generate allure-results/* --clean --open",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:smoke": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test --grep @smoke",
-    "pretest:smoke": "npm run -s clean:results"
+    "test:smoke": "npm run -s clean:results && scripts/test-all.sh --grep @smoke",
+    "run:android": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 RESULTS_NAME=android mobilewright test --project=android",
+    "run:ios": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 RESULTS_NAME=ios mobilewright test --project=ios",
+    "test:all": "npm run -s clean:results && scripts/test-all.sh"
   },
   "type": "module"
 }
