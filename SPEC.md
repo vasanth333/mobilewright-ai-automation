@@ -2,7 +2,7 @@
 
 Status: **approved 2026-12-24**, amended the same day after a review (D7 changed, D11 added, §6 and §12 made precise). A second interview on gaps added D12–D18, **approved 2026-12-24**. A final checklist review added D19–D29, **approved 2026-12-24**.
 
-**Current phase: 1.** Phase 0 was completed on 2026-12-24 (§15). The iOS tap-offset check ran on 2026-12-24 (§16). iOS was parked, then **resumed on 2026-12-24** on the iPhone 14, iOS 18.2 (D12): AUTH-01 passes on both platforms.
+**Current phase: 1.** Phase 0 was completed on 2026-12-24 (§15). The iOS tap-offset check ran on 2026-12-24 (§16). iOS was parked, then **resumed on 2026-12-24** on the iPhone 14, iOS 18.2 (D12): AUTH-01 passes on both platforms. Phase 1 step 6 (README, LICENSE) is still open. **Built ahead of phase 2, on your request (2026-12-24):** the checkout test CHK-01 (§11), on branch `phase-2/checkout`.
 
 Source: `requirements.md`, plus the decisions from the interview on 2026-12-24. Where this spec and `requirements.md` differ, this spec wins.
 
@@ -121,7 +121,12 @@ Exact versions in `package.json`, pinned in phase 1 step 1 (2026-12-24):
 
 - `animations: 'off'` for stable taps.
 - `screenshot: 'only-on-failure'`.
-- `video: 'retain-on-failure'`, local only. The runtime supports it, but `MobilewrightUseOptions` has no `video` field, so a plain `defineConfig` gives a type error. In phase 1, choose the smallest workaround (for example a typed spread) and add a comment saying why.
+- `video: 'retain-on-failure'`, local only. The runtime supports it, but `MobilewrightUseOptions` has no `video` field, so a plain `defineConfig` gives a type error; a typed cast with a comment works around it. `RECORD_VIDEO=1` switches to `'on'`, keeping videos of passing tests too (for sharing a run).
+
+**Running both platforms at the same time (added 2026-12-24):**
+
+- `driver`: one mobilecli server per platform run: Android on port 12001, iOS on 12002 (12000 when no script sets `RESULTS_NAME`). The run that starts a server also stops it when it ends, so two runs on the shared default port cut each other off (seen on 2026-12-24: iOS failed with `WebSocket connection closed` when Android finished first). Needs `@mobilewright/driver-mobilecli` 1.3.0 as a direct dependency.
+- `outputDir`: `test-results/<platform>`, because each run empties its output folder when it starts.
 - `allocationTimeout`: about 60 s, not the 15-minute default, so a device that is not running fails fast (D5). This is safe because each command has 1 worker (D7), so no test waits behind another for the device.
 - `actionTimeout: 10_000`, `appLaunchTimeout: 30_000` (D19).
 
@@ -144,7 +149,7 @@ Updated when iOS resumed (2026-12-24):
 - `test:android` / `test:ios` clear all results, then run one platform.
 - `test:all` (and `test`) clears all results, then runs `scripts/test-all.sh`: Android, then iOS, continuing if one fails and exiting non-zero if either failed. `test:smoke` does the same with `--grep @smoke`. Extra arguments go to both platforms.
 - `report` builds one Allure report from every folder under `allure-results/`.
-- Both platforms at the same time (D7) is now possible by hand, with `npm run run:android` and `npm run run:ios` in two terminals, because the results folders are separate. No script for it: on the MacBook Air this load makes Android flaky (§16).
+- Both platforms at the same time (D7) works by hand, with `npm run run:android` and `npm run run:ios` in two terminals (separate results folders, output folders and mobilecli ports). CHK-01 passed this way once on 2026-12-24, in 42 s instead of about 50 s one after the other. No script for it yet: it has only been run on a quiet machine, and the MacBook Air struggles with both devices busy (§16).
 
 Checked in phase 1 step 2 (2026-12-24):
 - Mobilewright does not start an offline device (D5 holds). With no matching device the test fails in about 2 s with `no device matches criteria {...}`, listing platform, name pattern, type and OS version.
@@ -231,10 +236,11 @@ Setup belongs in fixtures. Assertions belong in tests.
 |---|---|---|
 | Users | `src/data/users.ts` | By role, per environment |
 | Products and prices | `src/data/products.ts` | Typed, read-only |
-| Checkout customer | `src/data/customers.ts` | Builder with defaults, e.g. `customer({ postalCode: '' })` |
+| Checkout customer | `src/data/customers.ts` | Builder with defaults, e.g. `customer({ postalCode: '' })`. `uniqueCustomer()` adds a random last name (e.g. `Lovelace-3f9a1c2e`); the `newCustomer` fixture uses it and attaches the customer to the report |
 | Validation cases | Next to the test | Input and expected message together |
 
 - Data is fixed by default. Random data is attached to the report.
+- Users cannot be varied per order: the app has three fixed users, `locked_out_user` cannot log in and `problem_user` has known bugs, so orders use `standard_user`. Orders are told apart by their customer instead. The app has no backend, so nothing is stored and there are no duplicate orders.
 - Real passwords come from `.env` and are typed with `fill(value, { mask: true })`. The public sample password may stay in code.
 - Tests never contain loose usernames, passwords or prices.
 
@@ -275,6 +281,7 @@ Not in phase 2: drag-and-drop to cart and the menu extras (web view, about, rese
 - The Allure environment shows the platform, device, app version, `APP_ENV` and `EXECUTION`.
 - `allure-results` is cleared at the start of each test script, so old results are not mixed in.
 - On failure, attach a screenshot, the view tree and the device logs (§16). Keep local video on failure (§6).
+- Videos for sharing: run with `RECORD_VIDEO=1` (§6). Shared copies go in the git-ignored `recordings/` folder, which test runs never clear. A side-by-side Android + iOS video can be made with ffmpeg (`hstack`); the installed ffmpeg has no text filter, so it carries no labels.
 - Flaky tests (passed only on the retry, D11) are reported separately from failures. A flaky test is then fixed, or quarantined: tagged `@quarantine` with the reason in an annotation, and left out of normal runs with `grepInvert`.
 - `.gitignore` already covers `apps/`, `allure-results/`, `allure-report/`, `results/`, `test-results/`, `mobilewright-report/`, `.env*` (except `.env.example`), `.claude/settings.local.json` and `.DS_Store`.
 
@@ -321,7 +328,7 @@ What each may change (D16):
 | Approval | `CLAUDE.md`, `git init`, first commit | Spec approved and committed |
 | 0 | Device checks | All phase 0 items below are done |
 | 1 | Pinned versions, `"type": "module"`, two-project config, `config/`, `byId()`, fixtures, test data, Allure, ESLint and Prettier, npm scripts, one login test, `README.md`, `LICENSE` | Login test passes on Android, then on iOS, shows in Allure (or in HTML, per D14), and meets D24 |
-| 2 | Listing, details, sorting, cart, checkout, validation, negative, `problem_user` known-bug, keyboard, back button, background and end-to-end tests; `@smoke` tag | About 30 tests, each meeting D24 |
+| 2 | Listing, details, sorting, cart, checkout, validation, negative, `problem_user` known-bug, keyboard, back button, background and end-to-end tests; `@smoke` tag | About 30 tests, each meeting D24. Started early: CHK-01 (checkout, one product) passes once on each platform and once on both at the same time; not yet 3 runs in a row (D24) |
 | 3 | Agents, Execution skill (MCP was added early, D18) | A generated test passes review without a rewrite |
 | Later | Sauce Labs execution (D1), more `APP_ENV`s, CI | Not scheduled |
 
@@ -348,7 +355,10 @@ Notes:
 |---|---|---|
 | **iOS element positions are offset.** On the iPhone 16 Pro simulator (402×874 pt), the tree reports the app's root view at (12, 30) with size 390×844. Every element's rect is about that much lower and to the right of where it is drawn, so tapping the reported centre misses the text fields. The app also draws under the status bar. Found in phase 0 | Mobilewright taps may miss on iOS, so every iOS test fails | First task in phase 1: one tap/fill on `test-Username` through Mobilewright. If it misses, switch to the iPhone 14 simulator with iOS 17.5 (D12), and report it upstream to mobilecli. **Result 2026-12-24:** confirmed. A Mobilewright `fill()` on `test-Username` left the field empty on the iPhone 16 Pro. The iPhone 14 / iOS 17.5 run did not start: mobilecli could not install its DeviceKit agent because the disk was full. **Resumed 2026-12-24:** confirmed again on the iPhone 16 Pro (reported 12 pt right and about 26–30 pt lower than drawn). On the iPhone 14, iOS 18.2 (390×844), reported positions match the screen and AUTH-01 passes 3 of 3. **Known issue:** the iPhone 16 Pro offset stays open; a mobilecli bug report is drafted |
 | iOS shows a "Type English and Hindi" keyboard tip the first time a field is focused (simulator region en-IN) | It could cover the bottom half of the screen and swallow taps | Seen on 2026-12-24; it did not block AUTH-01 (3 of 3). If it ever does, dismiss it once on the simulator (device setup), not in code |
-| **Android `fill()` races under heavy load.** `fill()` taps the field and types at once, without waiting for focus. With the emulator and the simulator both busy (load average about 13 on the MacBook Air), the password was typed into the Username field | AUTH-01 failed 3 runs on Android right after the iOS runs, then passed as the load fell | Open (2026-12-24). Do not run both platforms at the same time on this machine; options in the phase 1 iOS results |
+| **Android `fill()` races under heavy load.** `fill()` taps the field and types at once, without waiting for focus. With the emulator and the simulator both busy (load average about 13 on the MacBook Air), the password was typed into the Username field | AUTH-01 failed 3 runs on Android right after the iOS runs, then passed as the load fell | **Mitigated 2026-12-24:** the flows tap each field, wait for `toBeFocused()` (used as a wait, as Mobilewright's docs advise), then fill. Passed on both platforms, but only on a quiet machine so far; not yet proven under heavy load. Worth reporting to Mobilewright |
+| The app keeps earlier screens in the tree (Login under Products under Cart under Checkout), with the same IDs (`test-Cart`, `test-Item`, `test-CANCEL`). Mobilewright is not strict: with several matches it uses the first | A locator can find an element on a hidden screen | `byId(id, within)` searches inside a screen's own container (`test-Cart Content`, `test-CHECKOUT: OVERVIEW`, ...), and each screen waits for its own container. Product cards are found by name inside `test-PRODUCTS` |
+| `keyboard.hide()` takes about 18 s on iOS (mobilecli allows up to 60 s) | Slow checkout on iOS (38 s instead of 19 s) | CheckoutFlow presses Return on the last field instead, which closes the keyboard on both platforms |
+| The Android emulator crashed during the session on 2026-12-24 (memory nearly exhausted, load average 20–28) | Runs fail until it is restarted | Restart with `emulator -avd Pixel_9_Pro`; keep heavy apps closed while testing |
 | Gboard's "Try out your stylus" sheet opens on the Android emulator when a field is tapped, and swallows the next tap | The second `fill()` types into the wrong field; login fails every time | Device setup, not code: `adb shell settings put secure stylus_handwriting_enabled 0`. Verified 2026-12-24: login passed 3 of 3 after it. README lists it as an emulator setup step |
 | Low disk space (about 2 GB free on 2026-12-24) | Agent installs and app installs fail with `no space left on device` | Resolved: 16–17 GB free when iOS resumed. Keep several GB free |
 | On Android, the Login screen elements (`test-Username`, `test-LOGIN`) stay in the tree after login, under the Products screen | "Wait for the Login screen" by element existence gives a false result | Screens wait for a visible element that belongs only to that screen, e.g. `test-PRODUCTS` |

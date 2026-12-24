@@ -23,7 +23,7 @@ npx mobilewright show-report                  # open the HTML report
 
 The npm scripts set `APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1` (D13, D22). Plain `npx mobilewright test` stops with an error unless you set them yourself.
 
-Devices must already be running before a test run (SPEC D5). Avoid running both platforms at once on this machine: Android gets flaky under the load (SPEC §16). App files: see SPEC §3 for the download command. Each test script clears old results first.
+Devices must already be running before a test run (SPEC D5). Both platforms at once: `npm run run:android` and `npm run run:ios` in two terminals; this Mac struggles with both busy (SPEC §6, §16). `RECORD_VIDEO=1` keeps videos of passing tests. App files: see SPEC §3 for the download command. Each test script clears old results first.
 
 ## Folder layout
 
@@ -38,6 +38,7 @@ src/data/        users, products, customers
 tests/           auth, catalog, cart, checkout, e2e
 scripts/         test-all.sh (Android then iOS)
 apps/            git-ignored app files
+recordings/      git-ignored videos for sharing
 ```
 
 ## Layer rules
@@ -59,6 +60,8 @@ apps/            git-ignored app files
 ## Locators and assertions
 
 - Locator order: `byId()`, then role and name, then text. No coordinates. Avoid `nth()`: filter repeated items by content.
+- Earlier screens stay in the tree, so screens search inside their own container (`byId(id, within)`) and wait for it.
+- In flows, tap a field and wait for `toBeFocused()` before `fill()`, so text never lands in the previous field (SPEC §16).
 - Use auto-retrying assertions (`await expect(locator).toBeVisible()`), and keep them in tests.
 
 ## Naming and annotations

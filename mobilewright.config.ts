@@ -1,4 +1,5 @@
 // Two projects, one per platform (SPEC §6). Run one with --project android or --project ios (D7).
+import { MobilecliDriver } from '@mobilewright/driver-mobilecli';
 import { defineConfig, type MobilewrightUseOptions } from 'mobilewright';
 import { apps, appVersion } from './config/apps';
 import { androidDevice, androidDeviceSummary } from './config/devices/android';
@@ -9,12 +10,22 @@ import { appEnv, execution } from './config/env'; // stops the run if APP_ENV or
 // Running both projects in one command without a script writes to "all-projects".
 const resultsName = process.env.RESULTS_NAME ?? 'all-projects';
 
+// One mobilecli server per platform run. A run that starts the server also stops it when it ends,
+// so two runs sharing the default port would cut each other off when run at the same time.
+const mobilecliPorts: Record<string, number> = { android: 12001, ios: 12002 };
+const mobilecliPort = mobilecliPorts[resultsName] ?? 12000;
+
 // Mobilewright records video at runtime, but MobilewrightUseOptions has no `video` field (SPEC §6).
-// Remove this cast when Mobilewright adds the field.
-const localVideo = { video: 'retain-on-failure' } as MobilewrightUseOptions;
+// Remove this cast when Mobilewright adds the field. RECORD_VIDEO=1 keeps videos of passing tests too.
+const localVideo = {
+  video: process.env.RECORD_VIDEO === '1' ? 'on' : 'retain-on-failure',
+} as MobilewrightUseOptions;
 
 export default defineConfig({
   testDir: './tests',
+  // Per platform, because each run empties its output folder when it starts.
+  outputDir: `test-results/${resultsName}`,
+  driver: new MobilecliDriver({ url: `ws://localhost:${mobilecliPort}/ws` }),
   workers: 1, // one device per command (D7)
   retries: 1, // a pass on retry is reported as flaky (D11)
   timeout: 60_000, // D19

@@ -3,8 +3,15 @@
 import type { Locator, Screen } from 'mobilewright';
 
 export type Platform = 'android' | 'ios';
-export type ById = (id: string) => Locator;
+/**
+ * Finds an element by its `test-...` ID, optionally only inside `within`.
+ * The app keeps earlier screens in the tree (SPEC §16), so screens search inside their own container.
+ */
+export type ById = (id: string, within?: Locator) => Locator;
 
 export function byIdFor(screen: Screen, platform: Platform): ById {
-  return platform === 'android' ? (id) => screen.getByLabel(id) : (id) => screen.getByTestId(id);
+  return (id, within) => {
+    const scope = within ?? screen;
+    return platform === 'android' ? scope.getByLabel(id) : scope.getByTestId(id);
+  };
 }
