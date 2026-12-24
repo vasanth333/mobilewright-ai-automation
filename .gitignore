@@ -1,0 +1,17 @@
+# mobilewright
+node_modules/
+/test-results/
+/playwright-report/
+/mobilewright-report/
+
+# app files (download: see SPEC.md §3)
+/apps/
+
+# reports
+/allure-results/
+/allure-report/
+/results/
+
+# local settings and secrets
+.env
+.claude/settings.local.json
