@@ -57,7 +57,7 @@ apps/            git-ignored app files
 ## Naming and annotations
 
 - Files `login.screen.ts`, `checkout.flow.ts`, `login.spec.ts`. Classes `LoginScreen`, `CheckoutFlow`. Elements `usernameInput`, `loginButton`. Methods start with a verb.
-- One `test.describe` per feature. Every test has a title, tags (`@regression`, plus `@smoke` on key tests), a requirement ID such as `AUTH-01`, a description, and an Allure feature and severity.
+- One `test.describe` per feature. Every test passes `details({ id, feature, severity, description, tags })` from `src/fixtures`; it adds `@regression` itself. Mark the steps with `// When` / `// Then` comments.
 - Every public flow method runs inside `test.step` and has a one-line TSDoc. No passwords in step titles.
 
 ## Workflow

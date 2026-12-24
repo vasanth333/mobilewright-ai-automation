@@ -38,3 +38,4 @@ export const test = base.extend<Fixtures>({
 });
 
 export { expect };
+export { details } from './details';
