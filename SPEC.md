@@ -2,7 +2,7 @@
 
 Status: **approved 2026-12-24**, amended the same day after a review (D7 changed, D11 added, §6 and §12 made precise). A second interview on gaps added D12–D18, **approved 2026-12-24**. A final checklist review added D19–D29, **approved 2026-12-24**.
 
-**Current phase: 1.** Phase 0 was completed on 2026-12-24 (§15). Before writing anything else in phase 1, check the iOS tap-offset risk in §16.
+**Current phase: 1.** Phase 0 was completed on 2026-12-24 (§15). The iOS tap-offset check ran on 2026-12-24 (§16). **iOS is parked**: phase 1 continues on Android only until you resume iOS.
 
 Source: `requirements.md`, plus the decisions from the interview on 2026-12-24. Where this spec and `requirements.md` differ, this spec wins.
 
@@ -314,7 +314,9 @@ Notes:
 
 | Risk | Impact | Plan |
 |---|---|---|
-| **iOS element positions are offset.** On the iPhone 16 Pro simulator (402×874 pt), the tree reports the app's root view at (12, 30) with size 390×844. Every element's rect is about that much lower and to the right of where it is drawn, so tapping the reported centre misses the text fields. The app also draws under the status bar. Found in phase 0 | Mobilewright taps may miss on iOS, so every iOS test fails | First task in phase 1: one tap/fill on `test-Username` through Mobilewright. If it misses, switch to the iPhone 14 simulator with iOS 17.5 (D12), and report it upstream to mobilecli |
+| **iOS element positions are offset.** On the iPhone 16 Pro simulator (402×874 pt), the tree reports the app's root view at (12, 30) with size 390×844. Every element's rect is about that much lower and to the right of where it is drawn, so tapping the reported centre misses the text fields. The app also draws under the status bar. Found in phase 0 | Mobilewright taps may miss on iOS, so every iOS test fails | First task in phase 1: one tap/fill on `test-Username` through Mobilewright. If it misses, switch to the iPhone 14 simulator with iOS 17.5 (D12), and report it upstream to mobilecli. **Result 2026-12-24:** confirmed. A Mobilewright `fill()` on `test-Username` left the field empty on the iPhone 16 Pro. The iPhone 14 / iOS 17.5 run did not start: mobilecli could not install its DeviceKit agent because the disk was full. Retry it when iOS resumes |
+| Gboard's "Try out your stylus" sheet opens on the Android emulator when a field is tapped, and swallows the next tap | The second `fill()` types into the wrong field; login fails every time | Device setup, not code: `adb shell settings put secure stylus_handwriting_enabled 0`. Verified 2026-12-24: login passed 3 of 3 after it. README lists it as an emulator setup step |
+| Low disk space (about 2 GB free on 2026-12-24) | Agent installs and app installs fail with `no space left on device` | Free space before iOS resumes |
 | On Android, the Login screen elements (`test-Username`, `test-LOGIN`) stay in the tree after login, under the Products screen | "Wait for the Login screen" by element existence gives a false result | Screens wait for a visible element that belongs only to that screen, e.g. `test-PRODUCTS` |
 | Allure's Playwright reporter may not work with the Mobilewright runner | No main report | Check first in phase 1. If it fails, HTML becomes the main report (D14) |
 | The Android emulator shut down twice during setup | Failed runs | Fail fast (short `allocationTimeout`); README explains how to start it |
