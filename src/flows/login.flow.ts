@@ -9,6 +9,7 @@ export class LoginFlow {
   /** Enters the user's credentials on the Login screen and taps Login. */
   async loginAs(user: User): Promise<void> {
     await test.step(`Log in as ${user.username}`, async () => {
+      await this.loginScreen.waitUntilShown();
       await this.loginScreen.usernameInput.fill(user.username);
       await this.loginScreen.passwordInput.fill(user.password, { mask: true });
       await this.loginScreen.loginButton.tap();

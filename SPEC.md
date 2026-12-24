@@ -190,10 +190,18 @@ Rules:
 
 ## 9. App launch, isolation and fixtures
 
-- Install the app once per device per run (`installApps`).
-- The app is relaunched before each test. Wait for the Login screen. Never use fixed sleeps.
-- Clean up at the start of a test, not the end. Do not depend on `clearData()`.
+App-state approach (chosen 2026-12-24): **install once, relaunch before every test, reset state through the app.**
+
+1. Install the app once per run (`installApps`). Mobilewright installs it only if it is not installed yet.
+2. Relaunch before every test (`autoAppLaunch: true`): Mobilewright's `device` fixture stops the app if it is running, then launches it, and waits up to `appLaunchTimeout` for the foreground.
+3. Wait for the Login screen explicitly (`LoginScreen.waitUntilShown()`, called first in `LoginFlow.loginAs()`), so a failed launch reads as "Login screen not shown", not as a failed fill. Never use fixed sleeps.
+4. Reach the starting state through the app: a relaunch always opens Login, and logging in empties the cart. Tests that start logged in use the `loggedIn` fixture (phase 2), which logs in through the screens. The app has no backend, so there are no API shortcuts.
+5. The Allure report shows the app version and device (§12), so a stale build is visible.
+6. Never clear app data or reinstall per test. `clearData()` is unreliable on real iPhones and reinstalls on Sauce Labs iOS, and this app keeps no state that needs it. If a future test needs it, it becomes a fixture for that test only, on Android and simulators only.
+
+- Clean up at the start of a test, not the end.
 - Each test creates its own state. One device per worker.
+- Revisit this if the app gets a backend (add API or deep-link shortcuts) or starts saving state between launches (add data clearing on Android and simulators).
 
 Tests import `test` and `expect` from `src/fixtures`, never from `@mobilewright/test` directly.
 
