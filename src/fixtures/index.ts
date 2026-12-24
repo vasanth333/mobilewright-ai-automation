@@ -1,7 +1,7 @@
 // Tests import `test` and `expect` from here, never from @mobilewright/test (SPEC §9).
 import { test as base, expect } from '@mobilewright/test';
 import { Header } from '../components/header';
-import { uniqueCustomer, type Customer } from '../data/customers';
+import { randomCustomer, type Customer } from '../data/customers';
 import { products } from '../data/products';
 import { users } from '../data/users';
 import { CheckoutFlow } from '../flows/checkout.flow';
@@ -53,7 +53,7 @@ export const test = base.extend<Fixtures>({
   },
   // eslint-disable-next-line no-empty-pattern -- Playwright fixtures need an object pattern
   newCustomer: async ({}, use, testInfo) => {
-    const buyer = uniqueCustomer();
+    const buyer = randomCustomer();
     await testInfo.attach('customer', { body: JSON.stringify(buyer, null, 2), contentType: 'application/json' });
     await use(buyer);
   },

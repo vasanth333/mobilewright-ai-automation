@@ -236,7 +236,7 @@ Setup belongs in fixtures. Assertions belong in tests.
 |---|---|---|
 | Users | `src/data/users.ts` | By role, per environment |
 | Products and prices | `src/data/products.ts` | Typed, read-only |
-| Checkout customer | `src/data/customers.ts` | Builder with defaults, e.g. `customer({ postalCode: '' })`. `uniqueCustomer()` adds a random last name (e.g. `Lovelace-3f9a1c2e`); the `newCustomer` fixture uses it and attaches the customer to the report |
+| Checkout customer | `src/data/customers.ts` | Builder with defaults, e.g. `customer({ postalCode: '' })`. `randomCustomer()` makes a realistic US customer with Faker (`@faker-js/faker` 10.6.0, `en_US`: first name, last name, 5-digit ZIP, e.g. "Christine Shanahan, 20620"); the `newCustomer` fixture uses it and attaches the customer to the report. Each platform's run draws its own customer; two runs matching exactly is about a 1 in 10¹¹ chance |
 | Validation cases | Next to the test | Input and expected message together |
 
 - Data is fixed by default. Random data is attached to the report.
@@ -281,7 +281,8 @@ Not in phase 2: drag-and-drop to cart and the menu extras (web view, about, rese
 - The Allure environment shows the platform, device, app version, `APP_ENV` and `EXECUTION`.
 - `allure-results` is cleared at the start of each test script, so old results are not mixed in.
 - On failure, attach a screenshot, the view tree and the device logs (§16). Keep local video on failure (§6).
-- Videos for sharing: run with `RECORD_VIDEO=1` (§6). Shared copies go in the git-ignored `recordings/` folder, which test runs never clear. A side-by-side Android + iOS video can be made with ffmpeg (`hstack`); the installed ffmpeg has no text filter, so it carries no labels.
+- Videos for sharing: `npm run record -- <tests>` (e.g. `tests/checkout`) runs the tests on Android and iOS at the same time with `RECORD_VIDEO=1` (§6), then `scripts/make-recordings.sh` **replaces** the git-ignored `recordings/` folder with only the latest run: `recordings/<spec>/android.mp4`, `ios.mp4`, `side-by-side.mp4` and `preview.png`. `npm run recordings` rebuilds them from the last run's `test-results/` without running tests.
+  - The side-by-side video has a green "ANDROID · <device>" and a blue "iOS · <device>" banner, taken from `config/devices/`. The installed ffmpeg has no text filter, so `scripts/make-label.swift` renders the banners (needs Xcode's `swift`). The shorter video holds its last frame, so both end on screen.
 - Flaky tests (passed only on the retry, D11) are reported separately from failures. A flaky test is then fixed, or quarantined: tagged `@quarantine` with the reason in an annotation, and left out of normal runs with `grepInvert`.
 - `.gitignore` already covers `apps/`, `allure-results/`, `allure-report/`, `results/`, `test-results/`, `mobilewright-report/`, `.env*` (except `.env.example`), `.claude/settings.local.json` and `.DS_Store`.
 

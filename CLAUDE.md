@@ -23,7 +23,7 @@ npx mobilewright show-report                  # open the HTML report
 
 The npm scripts set `APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1` (D13, D22). Plain `npx mobilewright test` stops with an error unless you set them yourself.
 
-Devices must already be running before a test run (SPEC D5). Both platforms at once: `npm run run:android` and `npm run run:ios` in two terminals; this Mac struggles with both busy (SPEC §6, §16). `RECORD_VIDEO=1` keeps videos of passing tests. App files: see SPEC §3 for the download command. Each test script clears old results first.
+Devices must already be running before a test run (SPEC D5). Both platforms at once: `npm run run:android` and `npm run run:ios` in two terminals; this Mac struggles with both busy (SPEC §6, §16). `npm run record -- tests/checkout` runs both at once with video and keeps only the latest run in `recordings/`. App files: see SPEC §3 for the download command. Each test script clears old results first.
 
 ## Folder layout
 
@@ -36,9 +36,9 @@ src/flows/       login, shopping, checkout
 src/fixtures/    test + expect with screens, flows, users
 src/data/        users, products, customers
 tests/           auth, catalog, cart, checkout, e2e
-scripts/         test-all.sh (Android then iOS)
+scripts/         test-all.sh (Android then iOS), record.sh + make-recordings.sh (videos)
 apps/            git-ignored app files
-recordings/      git-ignored videos for sharing
+recordings/      git-ignored, latest recorded run only
 ```
 
 ## Layer rules

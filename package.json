@@ -4,6 +4,7 @@
   "private": true,
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@faker-js/faker": "10.6.0",
     "@mobilewright/driver-mobilecli": "1.3.0",
     "@mobilewright/test": "1.3.0",
     "@playwright/test": "1.66.1",
@@ -31,7 +32,9 @@
     "test:smoke": "npm run -s clean:results && scripts/test-all.sh --grep @smoke",
     "run:android": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 RESULTS_NAME=android mobilewright test --project=android",
     "run:ios": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 RESULTS_NAME=ios mobilewright test --project=ios",
-    "test:all": "npm run -s clean:results && scripts/test-all.sh"
+    "test:all": "npm run -s clean:results && scripts/test-all.sh",
+    "record": "npm run -s clean:results && rm -rf test-results && scripts/record.sh",
+    "recordings": "scripts/make-recordings.sh"
   },
   "type": "module"
 }
