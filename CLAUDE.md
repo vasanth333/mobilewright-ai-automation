@@ -38,7 +38,7 @@ apps/            git-ignored app files
 - tests > flows > screens/components > `byId()` > Mobilewright. Call downward only.
 - Tests contain no locators, platform checks or launch code.
 - One screen class for both platforms. No Android/iOS copies of a screen.
-- Tests import `test` and `expect` from `src/fixtures`, never from `@mobilewright/test`.
+- Tests import `test` and `expect` from `src/fixtures`, never from `@mobilewright/test`. Flows take `test.step` from `@playwright/test`.
 - Setup goes in fixtures, assertions go in tests. Prefer fixtures to long `beforeEach` blocks.
 - This project's screens, flows and fixtures take priority over Mobilewright's inline-step test style.
 
