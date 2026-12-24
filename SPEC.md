@@ -92,7 +92,7 @@ Exact versions in `package.json`, pinned in phase 1 step 1 (2026-12-24):
 | `@playwright/test` | 1.66.1 (peer of `@mobilewright/test` and `allure-playwright`, pinned so it cannot drift) |
 | `typescript` | 6.0.3 (D27) |
 | `@types/node` | 26.6.12 |
-| `allure-playwright`, `allure` | 3.16.0, 3.34.1. Whether they work with the Mobilewright runner is checked in step 4 (D14) |
+| `allure-playwright`, `allure` | 3.16.0, 3.34.1. Work with the Mobilewright runner (checked in step 4, §12) |
 | `eslint`, `@eslint/js` | 10.17.0, 10.0.1 |
 | `typescript-eslint` | 8.77.0 |
 | `eslint-plugin-playwright` | 2.12.3 |
@@ -254,7 +254,14 @@ Not in phase 2: drag-and-drop to cart and the menu extras (web view, about, rese
 ## 12. Reporting
 
 - Allure is the main report. HTML is for quick local debugging. JUnit is for other tools later.
-- If Allure does not work with the Mobilewright runner, HTML becomes the main report with JUnit, and Allure is revisited later (D14).
+- If Allure does not work with the Mobilewright runner, HTML becomes the main report with JUnit, and Allure is revisited later (D14). **Checked in phase 1 step 4 (2026-12-24): Allure works, so the fallback is not needed.** Results:
+  - Labels: `details()` writes `allure.label.requirement`, `allure.label.feature` and `allure.label.severity` annotations, which allure-playwright turns into labels; `description` is read as is. Plain annotation types would only appear as steps.
+  - Tests are grouped by project, so `parentSuite` is the platform (`android` / `ios`).
+  - `reportAnnotations: false` hides other annotations, such as Mobilewright's `device.*`, instead of showing them as steps.
+  - On failure Allure gets the screenshot, view tree, video and error context.
+  - The environment section comes from the reporter's `environmentInfo`: `APP_ENV`, `EXECUTION`, app version, and both device summaries from `config/devices/`.
+  - `npm run report` runs `allure generate allure-results --clean --open`. The test scripts clear `allure-results`, `allure-report` and `results` first (`pre` scripts), so old results are never mixed in.
+- The test scripts use `--project=android` (with `=`): `--project` takes several values, so with a space, a file path passed after it is read as a project name.
 - The Allure environment shows the platform, device, app version, `APP_ENV` and `EXECUTION`.
 - `allure-results` is cleared before each run by a `pretest` npm script, so old results are not mixed in.
 - On failure, attach a screenshot, the view tree and the device logs (§16). Keep local video on failure (§6).
@@ -333,7 +340,7 @@ Notes:
 | Gboard's "Try out your stylus" sheet opens on the Android emulator when a field is tapped, and swallows the next tap | The second `fill()` types into the wrong field; login fails every time | Device setup, not code: `adb shell settings put secure stylus_handwriting_enabled 0`. Verified 2026-12-24: login passed 3 of 3 after it. README lists it as an emulator setup step |
 | Low disk space (about 2 GB free on 2026-12-24) | Agent installs and app installs fail with `no space left on device` | Free space before iOS resumes |
 | On Android, the Login screen elements (`test-Username`, `test-LOGIN`) stay in the tree after login, under the Products screen | "Wait for the Login screen" by element existence gives a false result | Screens wait for a visible element that belongs only to that screen, e.g. `test-PRODUCTS` |
-| Allure's Playwright reporter may not work with the Mobilewright runner | No main report | Check first in phase 1. If it fails, HTML becomes the main report (D14) |
+| Allure's Playwright reporter may not work with the Mobilewright runner | No main report | Resolved in phase 1 step 4: it works (§12) |
 | The Android emulator shut down twice during setup | Failed runs | Fail fast (short `allocationTimeout`); README explains how to start it |
 | Two devices at once on a MacBook Air | Slow or unstable runs | Run the two platform commands one after the other instead; no test changes |
 | `video` is not in Mobilewright's config type | Type error in the config | Small typed workaround with a comment (§6); remove it when Mobilewright adds the field |

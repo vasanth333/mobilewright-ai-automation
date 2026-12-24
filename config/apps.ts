@@ -5,6 +5,8 @@ import { resolve } from 'node:path';
 
 const appsDir = resolve(import.meta.dirname, '..', 'apps');
 
+export const appVersion = '2.7.1';
+
 export const apps = {
   android: {
     bundleId: 'com.swaglabsmobileapp',

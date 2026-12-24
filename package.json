@@ -19,9 +19,14 @@
   },
   "scripts": {
     "test": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test",
-    "test:android": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test --project android",
-    "test:ios": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test --project ios",
-    "typecheck": "tsc --noEmit"
+    "test:android": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test --project=android",
+    "test:ios": "APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1 mobilewright test --project=ios",
+    "typecheck": "tsc --noEmit",
+    "clean:results": "rm -rf allure-results allure-report results",
+    "pretest": "npm run -s clean:results",
+    "pretest:android": "npm run -s clean:results",
+    "pretest:ios": "npm run -s clean:results",
+    "report": "allure generate allure-results --clean --open"
   },
   "type": "module"
 }

@@ -3,9 +3,15 @@
 // The iPhone 14 below is the D12 fallback and has not been run yet.
 import type { MobilewrightUseOptions } from 'mobilewright';
 
+const name = 'iPhone 14';
+const osVersion = '17.5';
+
 export const iosDevice = {
   platform: 'ios',
   deviceType: 'simulator',
-  deviceName: /iPhone 14$/,
-  osVersion: '17.5',
+  deviceName: new RegExp(`^${name}$`),
+  osVersion,
 } as const satisfies MobilewrightUseOptions;
+
+/** Shown in the Allure environment section. */
+export const iosDeviceSummary = `${name} simulator, iOS ${osVersion}`;

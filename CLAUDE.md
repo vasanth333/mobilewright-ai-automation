@@ -14,12 +14,13 @@ npm run test:android                          # Android tests
 npm run test:ios                              # iOS tests
 npm test                                      # both platforms, one after the other
 npm run typecheck                             # tsc --noEmit
+npm run report                                # build and open the Allure report
 npx mobilewright show-report                  # open the HTML report
 ```
 
 The npm scripts set `APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1` (D13, D22). Plain `npx mobilewright test` stops with an error unless you set them yourself.
 
-Devices must already be running before a test run (SPEC D5). To run both platforms at once, run the two `--project` commands side by side, each with 1 worker (SPEC D7). App files: see SPEC §3 for the download command. Add the Allure command here once phase 1 chooses it.
+Devices must already be running before a test run (SPEC D5). To run both platforms at once, run the two `--project` commands side by side, each with 1 worker (SPEC D7). App files: see SPEC §3 for the download command. Each test script clears old results first.
 
 ## Folder layout
 

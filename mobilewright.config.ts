@@ -1,9 +1,9 @@
 // Two projects, one per platform (SPEC §6). Run one with --project android or --project ios (D7).
 import { defineConfig, type MobilewrightUseOptions } from 'mobilewright';
-import { apps } from './config/apps';
-import { androidDevice } from './config/devices/android';
-import { iosDevice } from './config/devices/ios';
-import './config/env'; // stops the run if APP_ENV or EXECUTION is missing (D13)
+import { apps, appVersion } from './config/apps';
+import { androidDevice, androidDeviceSummary } from './config/devices/android';
+import { iosDevice, iosDeviceSummary } from './config/devices/ios';
+import { appEnv, execution } from './config/env'; // stops the run if APP_ENV or EXECUTION is missing (D13)
 
 // Mobilewright records video at runtime, but MobilewrightUseOptions has no `video` field (SPEC §6).
 // Remove this cast when Mobilewright adds the field.
@@ -17,8 +17,27 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   autoAppLaunch: true, // relaunch the app before each test
   viewTree: 'on-failure',
-  // Allure and JUnit are added in phase 1 step 4 (D14).
-  reporter: [['list'], ['html', { open: 'never' }]],
+  // Allure is the main report, HTML is for quick local debugging, JUnit is for other tools (SPEC §12).
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    ['junit', { outputFile: 'results/junit.xml' }],
+    [
+      'allure-playwright',
+      {
+        resultsDir: 'allure-results',
+        // Hide annotations that are not Allure metadata (e.g. Mobilewright's device.*) instead of showing them as steps.
+        reportAnnotations: false,
+        environmentInfo: {
+          APP_ENV: appEnv,
+          EXECUTION: execution,
+          'App version': appVersion,
+          'Android device': androidDeviceSummary,
+          'iOS device': iosDeviceSummary,
+        },
+      },
+    ],
+  ],
   use: {
     animations: 'off',
     screenshot: 'only-on-failure',

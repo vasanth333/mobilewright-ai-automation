@@ -1,5 +1,6 @@
 // Builds a test's tags and annotations from plain fields (SPEC §11).
-// If Allure needs a different format (phase 1 step 4), only this file changes.
+// allure-playwright turns `allure.label.<name>` annotations into report labels and reads `description` as is;
+// any other annotation type would only show up as a step.
 import type { TestDetails } from '@playwright/test';
 
 export type Severity = 'blocker' | 'critical' | 'normal' | 'minor' | 'trivial';
@@ -19,9 +20,9 @@ export function details({ id, feature, severity, description, tags = [] }: Detai
   return {
     tag: ['@regression', ...tags],
     annotation: [
-      { type: 'requirement', description: id },
-      { type: 'feature', description: feature },
-      { type: 'severity', description: severity },
+      { type: 'allure.label.requirement', description: id },
+      { type: 'allure.label.feature', description: feature },
+      { type: 'allure.label.severity', description: severity },
       { type: 'description', description },
     ],
   };
