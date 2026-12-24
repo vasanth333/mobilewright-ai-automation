@@ -13,9 +13,11 @@ xcrun simctl boot "iPhone 16 Pro"             # start iOS 18.2 simulator (no win
 npm test                                      # run all tests (mobilewright test)
 npx mobilewright test --project android       # one platform (projects arrive in phase 1)
 npx mobilewright test --project ios
+npx mobilewright show-report                  # open the HTML report
+npx tsc --noEmit                              # type-check
 ```
 
-Devices must already be running before a test run (SPEC D5). App files: see SPEC §3 for the download command.
+Devices must already be running before a test run (SPEC D5). To run both platforms at once, run the two `--project` commands side by side, each with 1 worker (SPEC D7). App files: see SPEC §3 for the download command. Add the Allure command here once phase 1 chooses it.
 
 ## Folder layout
 
@@ -53,6 +55,7 @@ apps/            git-ignored app files
 - No loose usernames, passwords or prices in tests. Validation cases (input + expected message) sit next to the test.
 - Data is fixed by default. Attach any random data to the report.
 - Real passwords come from `.env` and use `fill(value, { mask: true })`. Commit `.env.example` only.
+- The sample app's public password `secret_sauce` may stay in `src/data/users.ts`. Do not move it to `.env`.
 
 ## Never do
 

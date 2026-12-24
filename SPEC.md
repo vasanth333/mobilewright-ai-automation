@@ -1,6 +1,8 @@
 # SPEC: Mobile Automation Framework
 
-Status: **approved 2026-12-24**.
+Status: **approved 2026-12-24**, amended the same day after a review (D7 changed, D11 added, §6 and §12 made precise).
+
+**Current phase: 0.** Only the manual login check is left (§15). Phase 1 starts when it is done.
 
 Source: `requirements.md`, plus the decisions from the interview on 2026-12-24. Where this spec and `requirements.md` differ, this spec wins.
 
@@ -20,10 +22,11 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 | D4 | Architecture | `requirements.md` section 6, confirmed as written | Checked against Mobilewright 1.3.0; nothing conflicts |
 | D5 | Devices | Tests use devices that are already running. A missing device stops the run with a clear error | Faster runs, simpler debugging |
 | D6 | App files | `apps/` is git-ignored. The README has the download command | Public files; keeps about 40 MB of binaries out of Git |
-| D7 | Parallel runs | Android and iOS run at the same time, 2 workers, 1 per device | Halves the run time; isolation is already per device |
+| D7 | Parallel runs | Android and iOS run at the same time as two commands, one per `--project`, each with 1 worker. Without `--project`, both platforms run one after the other in one command | Halves the run time. A worker is not tied to a platform, so 2 workers in one command could both wait for the same device and hit `allocationTimeout` |
 | D8 | Git | `git init` right after approval. The first commit holds `requirements.md`, `SPEC.md` and `CLAUDE.md` | Every code change after that can be reviewed |
 | D9 | Android device | Local emulator first | From `requirements.md` |
 | D10 | iOS device | Local Simulator, iPhone 16 Pro, iOS 18.2, no signing | No real iPhone and no paid Apple account |
+| D11 | Retries | 1 retry locally. A test that passes only on the retry is reported as flaky. Replaces "no retries locally" in `requirements.md` | A test only counts as flaky if it passes on a retry, so flaky reporting needs at least 1 |
 
 ## 3. App under test
 
@@ -78,7 +81,9 @@ Pin exact versions in `package.json`. Today it uses `^` ranges from the scaffold
 
 ## 6. Configuration
 
-`mobilewright.config.ts` replaces the single-platform file the scaffolder made, and gets two projects:
+`mobilewright.config.ts` replaces the single-platform file the scaffolder made, and gets two projects. Where each setting goes was checked against `mobilewright/dist/config.d.ts`.
+
+**Per project, in `projects[].use`:**
 
 | Setting | `android` | `ios` |
 |---|---|---|
@@ -86,17 +91,25 @@ Pin exact versions in `package.json`. Today it uses `^` ranges from the scaffold
 | `bundleId` | `com.swaglabsmobileapp` | `com.saucelabs.SwagLabsMobileApp` |
 | `installApps` | the APK | the Simulator zip |
 | `deviceType` | `emulator` | `simulator` |
-| Device match | `deviceName` from `config/devices.ts` | `deviceName: /iPhone 16 Pro/`, `osVersion: "18.2"` |
+| `deviceName`, `osVersion` | from `config/devices.ts` (`/Pixel_9_Pro/`) | from `config/devices.ts` (`/iPhone 16 Pro/`, `"18.2"`) |
 
-Shared settings:
+**Shared, in the top-level `use`:**
 
-- `workers: 2` (D7), `retries: 0` locally.
-- `autoAppLaunch: true`: Mobilewright quits and relaunches the app before each test.
-- `viewTree: 'on-failure'`, `screenshot: 'only-on-failure'`.
 - `animations: 'off'` for stable taps.
-- `allocationTimeout`: short (about 60 s, not the 15-minute default), so a device that is not running fails fast (D5).
-- `reporter`: Allure, HTML and JUnit, written by the same run.
-- App, device and environment values come from `config/`, not from the config file directly.
+- `screenshot: 'only-on-failure'`.
+- `video: 'retain-on-failure'`, local only. The runtime supports it, but `MobilewrightUseOptions` has no `video` field, so a plain `defineConfig` gives a type error. In phase 1, choose the smallest workaround (for example a typed spread) and add a comment saying why.
+- `allocationTimeout`: about 60 s, not the 15-minute default, so a device that is not running fails fast (D5). This is safe because each command has 1 worker (D7), so no test waits behind another for the device.
+
+**Top level only:**
+
+- `workers: 1` (D7), `retries: 1` (D11).
+- `autoAppLaunch: true`: Mobilewright quits and relaunches the app before each test.
+- `viewTree: 'on-failure'`.
+- `reporter`: Allure, HTML, and JUnit with `outputFile: 'results/junit.xml'`, all written by the same run.
+
+All app, device and environment values come from `config/`, not from the config file itself.
+
+**npm scripts (phase 1):** one for each platform (`--project android`, `--project ios`), and one that starts both commands at the same time (D7).
 
 To verify in phase 1:
 - whether Mobilewright starts an offline device by itself (D5 expects that it does not);
@@ -197,10 +210,10 @@ Tests for one platform only get a tag such as `@android-only`. Tests are labelle
 
 - Allure is the main report. HTML is for quick local debugging. JUnit is for other tools later.
 - The Allure environment shows the platform, `APP_ENV` and `EXECUTION`.
-- `allure-results` is cleared before each run.
-- On failure, attach a screenshot and the view tree. Keep local video on failure.
-- Flaky tests are reported separately from failures. No local retries.
-- `.gitignore` adds `apps/`, `allure-results/`, `allure-report/`, `results/` and `.env`. It already has `test-results/` and `mobilewright-report/`.
+- `allure-results` is cleared before each run by a `pretest` npm script, so old results are not mixed in.
+- On failure, attach a screenshot and the view tree. Keep local video on failure (§6).
+- Flaky tests (passed only on the retry, D11) are reported separately from failures.
+- `.gitignore` already covers `apps/`, `allure-results/`, `allure-report/`, `results/`, `test-results/`, `mobilewright-report/`, `.env*` (except `.env.example`), `.claude/settings.local.json` and `.DS_Store`.
 
 ## 13. Claude Code integration (phase 3)
 
@@ -254,7 +267,8 @@ Note: `test-Username` was confirmed in the raw screen tree, not yet through a Mo
 |---|---|---|
 | Allure's Playwright reporter may not work with the Mobilewright runner | No main report | Check first in phase 1. If it fails, keep HTML and JUnit and decide again |
 | The Android emulator shut down twice during setup | Failed runs | Fail fast (short `allocationTimeout`); README explains how to start it |
-| Two devices at once on a MacBook Air | Slow or unstable runs | Can drop to 1 worker without changing tests |
+| Two devices at once on a MacBook Air | Slow or unstable runs | Run the two platform commands one after the other instead; no test changes |
+| `video` is not in Mobilewright's config type | Type error in the config | Small typed workaround with a comment (§6); remove it when Mobilewright adds the field |
 | The app is deprecated | No fixes from Sauce Labs | Work around app bugs in flows, and record them |
 | iOS locale is `en-IN`, not `en-US` | Dates or number formats may differ | Assert on IDs and fixed text, not formatted values |
 

@@ -13,5 +13,7 @@ node_modules/
 /results/
 
 # local settings and secrets
-.env
+.env*
+!.env.example
 .claude/settings.local.json
+.DS_Store

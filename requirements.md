@@ -5,7 +5,7 @@
 
 Build one cross-platform mobile automation framework with Mobilewright, TypeScript and Claude Code. The same tests must run on Android and iOS, because both apps have the same business functionality.
 
-Status: requirements only. Do not write code until `SPEC.md` is approved.
+Status: original brief. `SPEC.md` was approved on 2026-12-24 and **replaces this file wherever they differ**. In particular, Sauce Labs is deferred (D1), Execution is a skill (D3), the iOS app is the Simulator zip, not the IPA, and local runs use 1 retry (D11). The "proposed" and open items below are answered in SPEC.md §2.
 
 ## 2. App under test
 
@@ -240,8 +240,8 @@ Project-level `.mcp.json`, committed to Git, with no secrets in it:
 | 2 | Product listing and details, cart, checkout, validation, negative and end-to-end tests | Suite is stable over repeated runs |
 | 3 | MCP, Claude skills and agents | A generated test passes review without a rewrite |
 
-## 16. Open questions for the interview
+## 16. Open questions for the interview (answered)
 
-1. Does the Sauce Labs plan include the Real Device Access API?
-2. What is the framework mainly for: portfolio, client project or training?
-3. Four agents, or five to match the original brief?
+1. Does the Sauce Labs plan include the Real Device Access API? Deferred: Sauce Labs is a later phase (SPEC D1).
+2. What is the framework mainly for: portfolio, client project or training? Portfolio (SPEC D2).
+3. Four agents, or five to match the original brief? Four agents, with Execution as a skill (SPEC D3).
