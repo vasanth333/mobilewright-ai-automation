@@ -137,6 +137,8 @@ All app, device and environment values come from `config/`, not from the config 
 
 **npm scripts (phase 1):** `test:android`, `test:ios`, one that starts both commands at the same time (D7), `test:smoke`, `lint`, `typecheck` and `report` (opens the main report). Each test script sets `APP_ENV=qa EXECUTION=local DO_NOT_TRACK=1` itself (D13, D22).
 
+Added in phase 1 steps 3–5: `test`, `test:android`, `test:ios`, `test:smoke` (`--grep @smoke`; add `-- --project=android` for one platform), `typecheck`, `lint`, `format`, `format:check`, `report`, and `clean:results` (run first by each test script). **The script that runs both platforms at the same time waits until iOS resumes**: two commands in parallel would both clear and write the same `allure-results`, so it needs a separate results folder per platform, and it cannot be tested without an iOS device.
+
 Checked in phase 1 step 2 (2026-12-24):
 - Mobilewright does not start an offline device (D5 holds). With no matching device the test fails in about 2 s with `no device matches criteria {...}`, listing platform, name pattern, type and OS version.
 - On failure the Android run attached the screenshot, view tree, video and error context.

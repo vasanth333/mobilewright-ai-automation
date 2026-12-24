@@ -1,0 +1,9 @@
+# Docs keep their hand-made tables and wrapping.
+*.md
+package-lock.json
+apps/
+allure-results/
+allure-report/
+results/
+test-results/
+mobilewright-report/

@@ -3,17 +3,10 @@
     "target": "es2022",
     "module": "preserve",
     "moduleResolution": "bundler",
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": [
-    "mobilewright.config.ts",
-    "config/**/*.ts",
-    "src/**/*.ts",
-    "tests/**/*.ts"
-  ]
+  "include": ["mobilewright.config.ts", "config/**/*.ts", "src/**/*.ts", "tests/**/*.ts"]
 }

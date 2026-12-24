@@ -13,6 +13,9 @@ xcrun simctl boot "iPhone 14"                 # start iOS 17.5 simulator (D12; i
 npm run test:android                          # Android tests
 npm run test:ios                              # iOS tests
 npm test                                      # both platforms, one after the other
+npm run test:smoke -- --project=android       # @smoke tests on one platform
+npm run lint                                  # ESLint (missing awaits, test.only, wrong imports)
+npm run format                                # Prettier (format:check to only check)
 npm run typecheck                             # tsc --noEmit
 npm run report                                # build and open the Allure report
 npx mobilewright show-report                  # open the HTML report
