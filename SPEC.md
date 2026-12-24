@@ -1,6 +1,6 @@
 # SPEC: Mobile Automation Framework
 
-Status: **approved 2026-12-24**, amended the same day after a review (D7 changed, D11 added, §6 and §12 made precise).
+Status: **approved 2026-12-24**, amended the same day after a review (D7 changed, D11 added, §6 and §12 made precise). A second interview on gaps added D12–D18, **approved 2026-12-24**.
 
 **Current phase: 1.** Phase 0 was completed on 2026-12-24 (§15). Before writing anything else in phase 1, check the iOS tap-offset risk in §16.
 
@@ -10,7 +10,7 @@ Source: `requirements.md`, plus the decisions from the interview on 2026-12-24. 
 
 One cross-platform mobile test framework, built with Mobilewright and TypeScript and developed with Claude Code. The same tests run on Android and iOS against the Sauce Labs sample app 2.7.1.
 
-Purpose: **portfolio**. The code, README and Allure report must be clean enough to show publicly.
+Purpose: **portfolio**. The code, README and Allure report must be clean enough to show publicly, in a public GitHub repository with an MIT license (D17).
 
 ## 2. Decisions
 
@@ -26,7 +26,14 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 | D8 | Git | `git init` right after approval. The first commit holds `requirements.md`, `SPEC.md` and `CLAUDE.md` | Every code change after that can be reviewed |
 | D9 | Android device | Local emulator first | From `requirements.md` |
 | D10 | iOS device | Local Simulator, iPhone 16 Pro, iOS 18.2, no signing | No real iPhone and no paid Apple account |
-| D11 | Retries | 1 retry locally. A test that passes only on the retry is reported as flaky. Replaces "no retries locally" in `requirements.md` | A test only counts as flaky if it passes on a retry, so flaky reporting needs at least 1 |
+| D11 | Retries | 1 retry locally. A test that passes only on the retry is reported as flaky. Replaces "no retries locally" in `requirements.md`. Confirmed in the second interview | A test only counts as flaky if it passes on a retry, so flaky reporting needs at least 1 |
+| D12 | iOS tap offset | If Mobilewright taps miss on the iPhone 16 Pro (§16), switch the `ios` project to the iPhone 14 simulator with iOS 17.5. Only `config/devices.ts` changes. No offset workaround in code. Report the offset to mobilecli | That screen is exactly 390×844, the size the app lays itself out for, so the offset should disappear without tricky code |
+| D13 | Setting `APP_ENV` and `EXECUTION` | npm scripts set them openly, e.g. `APP_ENV=qa EXECUTION=local mobilewright test --project android`. Running without them stops with a clear error. `.env` is only for future secrets | Every run shows its settings, and nothing hides in a local file a reviewer cannot see |
+| D14 | Report fallback | If Allure does not work with the Mobilewright runner, Mobilewright's HTML report becomes the main report (with JUnit), and Allure is revisited later. No custom adapter | HTML already shows steps, screenshots and retries; nothing custom to maintain |
+| D15 | Phase 2 scope | The 7 core areas, plus product sorting, a `@smoke` tag on about 5 key tests, and `problem_user` as 1–2 tests marked as known bugs. About 30 tests | Sorting is stable on both platforms; known-bug tests show defect thinking without making the suite red |
+| D16 | Agent limits | Fixed per agent in §13. No agent changes config, fixtures, `byId()`, dependencies or `CLAUDE.md`, and no agent commits or pushes | Small, clear limits make AI changes easy to review |
+| D17 | Portfolio | Public GitHub repo, MIT license. README with an architecture diagram and a screenshot of a real report | Readers look at the README first; the license makes reuse clear |
+| D18 | MCP now | `.mcp.json` with `@mobilewright/mcp` 1.1.0 is added now, not in phase 3. Claude drives devices through MCP (launch, tap, type, screenshots, screen tree) until you say "cli". Test runs still never use MCP. Agents and skills stay in phase 3 | Your instruction |
 
 ## 3. App under test
 
@@ -91,7 +98,7 @@ Pin exact versions in `package.json`. Today it uses `^` ranges from the scaffold
 | `bundleId` | `com.swaglabsmobileapp` | `com.saucelabs.SwagLabsMobileApp` |
 | `installApps` | the APK | the Simulator zip |
 | `deviceType` | `emulator` | `simulator` |
-| `deviceName`, `osVersion` | from `config/devices.ts` (`/Pixel_9_Pro/`) | from `config/devices.ts` (`/iPhone 16 Pro/`, `"18.2"`) |
+| `deviceName`, `osVersion` | from `config/devices.ts` (`/Pixel 9 Pro/`, matched against the device name, not the AVD id `Pixel_9_Pro`) | from `config/devices.ts` (`/iPhone 16 Pro/`, `"18.2"`; fallback `/iPhone 14/`, `"17.5"` per D12) |
 
 **Shared, in the top-level `use`:**
 
@@ -109,7 +116,7 @@ Pin exact versions in `package.json`. Today it uses `^` ranges from the scaffold
 
 All app, device and environment values come from `config/`, not from the config file itself.
 
-**npm scripts (phase 1):** one for each platform (`--project android`, `--project ios`), and one that starts both commands at the same time (D7).
+**npm scripts (phase 1):** one for each platform (`--project android`, `--project ios`), and one that starts both commands at the same time (D7). Each script sets `APP_ENV=qa EXECUTION=local` itself (D13).
 
 To verify in phase 1:
 - whether Mobilewright starts an offline device by itself (D5 expects that it does not);
@@ -122,8 +129,9 @@ To verify in phase 1:
 | `APP_ENV` | `qa` | dev, staging, prod, once real builds exist |
 | `EXECUTION` | `local` | `saucelabs` (D1) |
 
-- A missing or unknown value stops the run with a clear error. There is no silent fallback.
+- The npm scripts set both values (D13). A missing or unknown value stops the run with a clear error. There is no silent fallback.
 - `EXECUTION=saucelabs` stops with "not implemented yet".
+- `.env` is not needed in phases 1 and 2. It is only for future secrets, with `.env.example` listing the names.
 - Production runs only `@prod-safe` tests, and only when authorised.
 - Commit `.env.example` only. Never commit credentials.
 
@@ -194,21 +202,29 @@ Setup belongs in fixtures. Assertions belong in tests.
 
 ## 11. Test coverage
 
-About 25 to 30 shared tests:
+About 30 shared tests (D15):
 
 - Login and authentication
-- Product listing and details
+- Product listing and details, including product sorting
 - Cart: add and remove
 - Checkout
 - Form validation
 - Negative scenarios
 - End-to-end journeys
+- `problem_user`: 1–2 tests marked as known bugs (for example wrong product images), so they are reported but do not fail the suite
 
-Tests for one platform only get a tag such as `@android-only`. Tests are labelled with `feature` and `severity` for Allure.
+Tags:
+
+- `@smoke` on about 5 key tests (for example login, add to cart, checkout) for a fast check, with its own npm script.
+- `@android-only` / `@ios-only` for a feature on one platform only.
+- Tests are labelled with `feature` and `severity` for Allure.
+
+Not in phase 2: drag-and-drop to cart and the menu extras (web view, about, reset app state). They are the flakiest areas.
 
 ## 12. Reporting
 
 - Allure is the main report. HTML is for quick local debugging. JUnit is for other tools later.
+- If Allure does not work with the Mobilewright runner, HTML becomes the main report with JUnit, and Allure is revisited later (D14).
 - The Allure environment shows the platform, `APP_ENV` and `EXECUTION`.
 - `allure-results` is cleared before each run by a `pretest` npm script, so old results are not mixed in.
 - On failure, attach a screenshot and the view tree. Keep local video on failure (§6).
@@ -218,7 +234,20 @@ Tests for one platform only get a tag such as `@android-only`. Tests are labelle
 ## 13. Claude Code integration (phase 3)
 
 - Agents: Explorer, Planner, Generator, Healer. Execution is a skill (D3).
-- Mobilewright MCP is configured in a committed `.mcp.json`, with an exact version once it works. It runs on local devices only.
+
+What each may change (D16):
+
+| Agent / skill | May change | Never changes |
+|---|---|---|
+| Explorer | Nothing (read-only; may use MCP on a local device) | Any file |
+| Planner | Nothing (read-only; outputs a test plan) | Any file |
+| Generator | `tests/`, `src/screens/`, `src/components/`, `src/flows/`, `src/data/` | Fixtures, config, `byId()` |
+| Healer | `src/screens/`, `src/components/`, `src/flows/` (IDs and waits only) | Tests and assertions |
+| Execution skill | Nothing (runs tests, opens reports) | Any file |
+
+- No agent changes `config/`, `src/fixtures/`, `src/platform/by-id.ts`, `mobilewright.config.ts`, `package.json`, the lockfile or `CLAUDE.md`.
+- No agent commits, pushes or installs packages.
+- Mobilewright MCP is configured in a committed `.mcp.json`, pinned to `@mobilewright/mcp` 1.1.0. It was added early (D18) and runs on local devices only.
 - Explorer and Healer may use MCP. Test runs never depend on live AI decisions.
 - Never put MCP element references or coordinates in tests.
 - The Healer proposes fixes and never weakens an assertion. A person reviews every AI change before merge.
@@ -229,12 +258,14 @@ Tests for one platform only get a tag such as `@android-only`. Tests are labelle
 | Document | When | Contents |
 |---|---|---|
 | `CLAUDE.md` | Right after this spec is approved, before any code | Commands, folder layout, layer rules, `byId()` rule, test data rules, "never do" rules |
-| `README.md` | Phase 1 | Setup on a Mac, running Android and iOS, opening the Allure report, common problems, app download |
+| `README.md` | Phase 1 | Setup on a Mac, running Android and iOS, opening the Allure report, common problems, app download, an architecture diagram, and a screenshot of a real report (D17) |
+| `LICENSE` | Phase 1 | MIT (D17) |
 | `.claude/agents/`, `.claude/skills/` | Phase 3 | Based on the real code |
 
 - `CLAUDE.md` stays under 100 lines and links to this spec instead of repeating it.
 - `README.md` contains only commands that have been run and work.
 - None of these files are created before their phase.
+- You create the public GitHub repository and decide when to push. Claude does not create or push to remotes.
 
 ## 15. Phases
 
@@ -242,9 +273,9 @@ Tests for one platform only get a tag such as `@android-only`. Tests are labelle
 |---|---|---|
 | Approval | `CLAUDE.md`, `git init`, first commit | Spec approved and committed |
 | 0 | Device checks | All phase 0 items below are done |
-| 1 | Pinned versions, two-project config, `config/`, `byId()`, fixtures, test data, Allure, one login test, `README.md` | Login test passes on Android, then on iOS, and shows in Allure |
-| 2 | Listing, details, cart, checkout, validation, negative and end-to-end tests | About 25 to 30 tests, stable over repeated runs |
-| 3 | MCP, agents, Execution skill | A generated test passes review without a rewrite |
+| 1 | Pinned versions, two-project config, `config/`, `byId()`, fixtures, test data, Allure, one login test, `README.md`, `LICENSE` | Login test passes on Android, then on iOS, and shows in Allure (or in HTML, per D14) |
+| 2 | Listing, details, sorting, cart, checkout, validation, negative, `problem_user` known-bug and end-to-end tests; `@smoke` tag | About 30 tests, stable over repeated runs |
+| 3 | Agents, Execution skill (MCP was added early, D18) | A generated test passes review without a rewrite |
 | Later | Sauce Labs execution (D1), more `APP_ENV`s, CI | Not scheduled |
 
 ### Phase 0 status (checked 2026-12-24)
@@ -268,9 +299,9 @@ Notes:
 
 | Risk | Impact | Plan |
 |---|---|---|
-| **iOS element positions are offset.** On the iPhone 16 Pro simulator (402×874 pt), the tree reports the app's root view at (12, 30) with size 390×844. Every element's rect is about that much lower and to the right of where it is drawn, so tapping the reported centre misses the text fields. The app also draws under the status bar. Found in phase 0 | Mobilewright taps may miss on iOS, so every iOS test fails | First task in phase 1: one tap/fill on `test-Username` through Mobilewright. If it misses, try the iPhone 14 simulator with iOS 17.5, whose screen is exactly 390×844, before changing any code, and report it upstream to mobilecli |
+| **iOS element positions are offset.** On the iPhone 16 Pro simulator (402×874 pt), the tree reports the app's root view at (12, 30) with size 390×844. Every element's rect is about that much lower and to the right of where it is drawn, so tapping the reported centre misses the text fields. The app also draws under the status bar. Found in phase 0 | Mobilewright taps may miss on iOS, so every iOS test fails | First task in phase 1: one tap/fill on `test-Username` through Mobilewright. If it misses, switch to the iPhone 14 simulator with iOS 17.5 (D12), and report it upstream to mobilecli |
 | On Android, the Login screen elements (`test-Username`, `test-LOGIN`) stay in the tree after login, under the Products screen | "Wait for the Login screen" by element existence gives a false result | Screens wait for a visible element that belongs only to that screen, e.g. `test-PRODUCTS` |
-| Allure's Playwright reporter may not work with the Mobilewright runner | No main report | Check first in phase 1. If it fails, keep HTML and JUnit and decide again |
+| Allure's Playwright reporter may not work with the Mobilewright runner | No main report | Check first in phase 1. If it fails, HTML becomes the main report (D14) |
 | The Android emulator shut down twice during setup | Failed runs | Fail fast (short `allocationTimeout`); README explains how to start it |
 | Two devices at once on a MacBook Air | Slow or unstable runs | Run the two platform commands one after the other instead; no test changes |
 | `video` is not in Mobilewright's config type | Type error in the config | Small typed workaround with a comment (§6); remove it when Mobilewright adds the field |
@@ -281,6 +312,7 @@ Notes:
 
 - Sauce Labs execution (later phase)
 - Real iPhones and signing
+- Drag-and-drop to cart and the menu extras (web view, about, reset app state) (D15)
 - CI/CD and GitHub Actions
 - Self-healing locators during a run
 - Cucumber

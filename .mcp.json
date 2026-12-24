@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mobilewright": {
+      "command": "npx",
+      "args": ["-y", "@mobilewright/mcp@1.1.0"]
+    }
+  }
+}
