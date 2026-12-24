@@ -84,16 +84,21 @@ gh release download 2.7.1 --repo saucelabs/sample-app-mobile --dir apps \
 
 ## 5. Versions
 
-Pin exact versions in `package.json`. Today it uses `^` ranges from the scaffolder, which must change:
+Exact versions in `package.json`, pinned in phase 1 step 1 (2026-12-24):
 
 | Package | Version |
 |---|---|
-| `mobilewright` | 1.3.0 |
-| `@mobilewright/test` | 1.3.0 |
-| `typescript` | 6.0.x (D27); 7.1.2 is installed today and is replaced in phase 1 |
-| `eslint`, `typescript-eslint`, `eslint-plugin-playwright`, `prettier` | Choose in phase 1 (D21) |
+| `mobilewright`, `@mobilewright/test` | 1.3.0 |
+| `@playwright/test` | 1.66.1 (peer of `@mobilewright/test` and `allure-playwright`, pinned so it cannot drift) |
+| `typescript` | 6.0.3 (D27) |
 | `@types/node` | 26.6.12 |
-| `allure-playwright`, `allure` (3.x) | Choose in phase 1, after checking they work with the Mobilewright runner |
+| `allure-playwright`, `allure` | 3.16.0, 3.34.1. Whether they work with the Mobilewright runner is checked in step 4 (D14) |
+| `eslint`, `@eslint/js` | 10.17.0, 10.0.1 |
+| `typescript-eslint` | 8.77.0 |
+| `eslint-plugin-playwright` | 2.12.3 |
+| `prettier`, `eslint-config-prettier` | 3.10.3, 10.2.0 |
+
+- The ESLint config is plain `eslint.config.js`; a `.ts` config would also need `jiti`.
 
 - Node 22.18 or newer is required (Allure 3). The machine has 26.11.1.
 - When Sauce Labs is added (D1), the Sauce driver needs Mobilewright 1.3.0 exactly, so upgrade both together.
