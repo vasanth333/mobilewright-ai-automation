@@ -39,6 +39,7 @@ tests/           auth, catalog, cart, checkout, e2e
 scripts/         test-all.sh (Android then iOS), record.sh + make-recordings.sh (videos)
 apps/            git-ignored app files
 recordings/      git-ignored, latest recorded run only
+.claude/skills/  locators-and-waits (SPEC D31)
 ```
 
 ## Layer rules
@@ -58,6 +59,8 @@ recordings/      git-ignored, latest recorded run only
 - Products all share `test-ADD TO CART`: find the product card by name first, then the button inside it.
 
 ## Locators and assertions
+
+Full guide with examples: the `locators-and-waits` skill (SPEC D31).
 
 - Locator order: `byId()`, then role and name, then text. No coordinates. Avoid `nth()`: filter repeated items by content.
 - Earlier screens stay in the tree, so screens search inside their own container (`byId(id, within)`) and wait for it.

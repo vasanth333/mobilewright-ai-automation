@@ -46,6 +46,7 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 | D28 | Test data format | Typed TypeScript files (`users.ts`, `products.ts`, `customers.ts`), not JSON. The public password `secret_sauce` stays in `users.ts`; it is not a real secret | The compiler checks the data, so no runtime check and no extra dependency are needed |
 | D29 | Device logs | On failure, a fixture attaches device logs using `adb logcat` (Android) or `xcrun simctl spawn <id> log show` (iOS). The platform-specific code lives in `src/platform/`, next to `byId()` | Mobilewright 1.3.0 has no device-log API; `src/platform/` stays the only code that knows the platform difference |
 | D30 | Phase 2 cut short | Phase 2 ends with AUTH-01 and CHK-01. The rest of D15 and D25 (about 28 tests) moves to "Later". Phase 3 starts now. CHK-01 must still meet D24 (3 runs in a row on both platforms) | Your instruction (2026-12-25): the checkout flow is enough coverage for now, and the agents can generate the remaining tests in phase 3 |
+| D31 | Locator and wait skill | `.claude/skills/locators-and-waits/SKILL.md`: locator order, container scoping, repeated items, finding IDs with MCP, the wait patterns, and a checklist for fixing flaky locators. It changes no files; Claude and the Generator, Healer and Explorer agents load it. It teaches Mobilewright's own waits and adds no wait helper | Your instruction (2026-12-25). One shared skill instead of the same rules copied into each agent |
 
 ## 3. App under test
 
@@ -291,7 +292,7 @@ Not in phase 2: drag-and-drop to cart and the menu extras (web view, about, rese
 
 ## 13. Claude Code integration (phase 3)
 
-- Agents: Explorer, Planner, Generator, Healer. Execution is a skill (D3).
+- Agents: Explorer, Planner, Generator, Healer. Execution is a skill (D3). Locator and wait rules are a shared skill (D31) that the agents load.
 
 What each may change (D16):
 
@@ -302,6 +303,7 @@ What each may change (D16):
 | Generator | `tests/`, `src/screens/`, `src/components/`, `src/flows/`, `src/data/` | Fixtures, config, `byId()` |
 | Healer | `src/screens/`, `src/components/`, `src/flows/` (IDs and waits only) | Tests and assertions |
 | Execution skill | Nothing (runs tests, opens reports) | Any file |
+| `locators-and-waits` skill (D31) | Nothing (guidance only) | Any file |
 
 - No agent changes `config/`, `src/fixtures/`, `src/platform/by-id.ts`, `mobilewright.config.ts`, `package.json`, the lockfile or `CLAUDE.md`.
 - No agent commits, pushes or installs packages.
