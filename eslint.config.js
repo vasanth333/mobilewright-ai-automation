@@ -125,7 +125,7 @@ export default defineConfig([
     rules: { 'no-restricted-syntax': ['error', ...noSleep, noReadOnceState, noGetBy] },
   },
   {
-    files: ['**/*.js'],
+    files: ['**/*.js', '**/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
   },
   prettier,
