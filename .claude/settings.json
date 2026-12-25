@@ -1,5 +1,24 @@
 {
+  "env": {
+    "APP_ENV": "qa"
+  },
+  "permissions": {
+    "deny": ["Read(.env)", "Read(.env.*)", "Read(!.env.example)"]
+  },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Read|Grep|Bash|mcp__mobilewright__.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/privacy-guard.mjs\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",
@@ -8,6 +27,17 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-on-edit.mjs\"",
             "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "^(Bash|mcp__mobilewright__.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/privacy-guard.mjs\"",
+            "timeout": 30,
+            "onFailure": "block"
           }
         ]
       }
