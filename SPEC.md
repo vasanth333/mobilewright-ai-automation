@@ -2,7 +2,7 @@
 
 Status: **approved 2026-12-24**, amended the same day after a review (D7 changed, D11 added, §6 and §12 made precise). A second interview on gaps added D12–D18, **approved 2026-12-24**. A final checklist review added D19–D29, **approved 2026-12-24**.
 
-**Current phase: 2.** Phase 0 was completed on 2026-12-24 (§15). The iOS tap-offset check ran on 2026-12-24 (§16). iOS was parked, then **resumed on 2026-12-24** on the iPhone 14, iOS 18.2 (D12). **Phase 1 was completed on 2026-12-24**: AUTH-01 passes on both platforms and shows in Allure; `README.md` and `LICENSE` exist, and every README command was run and works. Phase 2 has started with the checkout test CHK-01 (§11), built ahead of time on your request.
+**Current phase: 3.** Phase 2 was cut short on 2026-12-25 (D30). Phase 0 was completed on 2026-12-24 (§15). The iOS tap-offset check ran on 2026-12-24 (§16). iOS was parked, then **resumed on 2026-12-24** on the iPhone 14, iOS 18.2 (D12). **Phase 1 was completed on 2026-12-24**: AUTH-01 passes on both platforms and shows in Allure; `README.md` and `LICENSE` exist, and every README command was run and works. Phase 2 stopped after the checkout test CHK-01 (§11); the rest of its scope is deferred (D30).
 
 Source: `requirements.md`, plus the decisions from the interview on 2026-12-24. Where this spec and `requirements.md` differ, this spec wins.
 
@@ -45,6 +45,7 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 | D27 | TypeScript version | TypeScript 6.0.x (6.0.3 today), not 7.1.2. Move to 7 when typescript-eslint supports it | typescript-eslint 8.77 supports TypeScript below 6.1 only, and the missing-`await` rule needs it |
 | D28 | Test data format | Typed TypeScript files (`users.ts`, `products.ts`, `customers.ts`), not JSON. The public password `secret_sauce` stays in `users.ts`; it is not a real secret | The compiler checks the data, so no runtime check and no extra dependency are needed |
 | D29 | Device logs | On failure, a fixture attaches device logs using `adb logcat` (Android) or `xcrun simctl spawn <id> log show` (iOS). The platform-specific code lives in `src/platform/`, next to `byId()` | Mobilewright 1.3.0 has no device-log API; `src/platform/` stays the only code that knows the platform difference |
+| D30 | Phase 2 cut short | Phase 2 ends with AUTH-01 and CHK-01. The rest of D15 and D25 (about 28 tests) moves to "Later". Phase 3 starts now. CHK-01 must still meet D24 (3 runs in a row on both platforms) | Your instruction (2026-12-25): the checkout flow is enough coverage for now, and the agents can generate the remaining tests in phase 3 |
 
 ## 3. App under test
 
@@ -246,6 +247,8 @@ Setup belongs in fixtures. Assertions belong in tests.
 
 ## 11. Test coverage
 
+**Cut short (D30):** only AUTH-01 and CHK-01 were built. The list below is the original D15 scope, now deferred to "Later".
+
 About 30 shared tests (D15):
 
 - Login and authentication
@@ -329,9 +332,9 @@ What each may change (D16):
 | Approval | `CLAUDE.md`, `git init`, first commit | Spec approved and committed |
 | 0 | Device checks | All phase 0 items below are done |
 | 1 | Pinned versions, `"type": "module"`, two-project config, `config/`, `byId()`, fixtures, test data, Allure, ESLint and Prettier, npm scripts, one login test, `README.md`, `LICENSE` | Login test passes on Android, then on iOS, shows in Allure (or in HTML, per D14), and meets D24. **Done 2026-12-24** |
-| 2 | Listing, details, sorting, cart, checkout, validation, negative, `problem_user` known-bug, keyboard, back button, background and end-to-end tests; `@smoke` tag | About 30 tests, each meeting D24. Started early: CHK-01 (checkout, one product) passes once on each platform and once on both at the same time; not yet 3 runs in a row (D24) |
+| 2 | Listing, details, sorting, cart, checkout, validation, negative, `problem_user` known-bug, keyboard, back button, background and end-to-end tests; `@smoke` tag | **Cut short 2026-12-25 (D30)** with AUTH-01 and CHK-01. CHK-01 passes once on each platform and once on both at the same time; not yet 3 runs in a row (D24) |
 | 3 | Agents, Execution skill (MCP was added early, D18) | A generated test passes review without a rewrite |
-| Later | Sauce Labs execution (D1), more `APP_ENV`s, CI | Not scheduled |
+| Later | Sauce Labs execution (D1), more `APP_ENV`s, CI, the rest of the phase 2 tests (D30) | Not scheduled |
 
 ### Phase 0 status (checked 2026-12-24)
 

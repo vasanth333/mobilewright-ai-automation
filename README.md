@@ -327,9 +327,9 @@ The scripts set `APP_ENV=qa` and `EXECUTION=local`; a plain `npx mobilewright te
 
 - [x] **Phase 0** · Device checks on Android and iOS
 - [x] **Phase 1** · Framework, login test on both platforms, Allure, lint, docs
-- [ ] **Phase 2** · ~30 tests: catalog, cart, checkout, validation, end-to-end *(checkout done)*
+- [x] **Phase 2** · Checkout test on both platforms *(cut short; the other tests move to Later)*
 - [ ] **Phase 3** · Claude Code agents (Explorer, Planner, Generator, Healer) and a test-run skill
-- [ ] **Later** · Sauce Labs cloud devices, CI
+- [ ] **Later** · Sauce Labs cloud devices, CI, more tests (catalog, cart, validation, end-to-end)
 
 ## 🤖 Built with Claude Code
 
