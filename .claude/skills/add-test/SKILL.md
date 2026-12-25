@@ -13,7 +13,7 @@ Model tests: `tests/checkout/checkout.spec.ts` (CHK-01), `tests/auth/login.spec.
 
 1. Check the ID is not used yet: search `tests/` for `id: '<ID>'`.
 2. Find what already exists and reuse it: `src/fixtures/index.ts` (screens, flows, `users`, `products`, `newCustomer`, `loggedIn`), `src/flows/`, `src/screens/`, `src/components/`, `src/data/`.
-3. Show this plan and **wait for approval**. Change no files before it.
+3. If the **planner** agent (D37) already gave a plan, check its reuse and new items against the code and its IDs against the Explorer report, correct what is wrong, and show it. Otherwise write the plan below. Show it and **wait for approval**. Change no files before it.
 
 ```text
 ID / title:   <ID>: <what the user does and sees>

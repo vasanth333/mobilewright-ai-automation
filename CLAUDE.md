@@ -41,7 +41,7 @@ scripts/         test-all.sh (Android then iOS), record.sh + make-recordings.sh 
 apps/            git-ignored app files
 recordings/      git-ignored, latest recorded run only
 .claude/skills/  locator-strategy, wait-strategy (SPEC D32), add-test (SPEC D35)
-.claude/agents/  healer (D33; guard in .claude/hooks/), reviewer (D34), explorer (D36)
+.claude/agents/  healer (D33; guard in .claude/hooks/), reviewer (D34), explorer (D36), planner (D37)
 docs/exploration/  approved Explorer reports, one per feature (SPEC D36)
 ```
 
