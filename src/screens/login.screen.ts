@@ -7,12 +7,18 @@ export class LoginScreen {
   readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
+  readonly errorText: Locator;
+  private readonly errorMessage: Locator;
 
   constructor(byId: ById) {
     this.content = byId('test-Login');
     this.usernameInput = byId('test-Username', this.content);
     this.passwordInput = byId('test-Password', this.content);
     this.loginButton = byId('test-LOGIN', this.content);
+    this.errorMessage = byId('test-Error message', this.content);
+    // toHaveText reads only the matched element; on Android the container's own text is its ID label,
+    // and the message sits on an unlabelled child. Chained locators search children only.
+    this.errorText = this.errorMessage.getByText(/\S/);
   }
 
   /**
