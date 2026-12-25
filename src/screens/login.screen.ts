@@ -3,14 +3,16 @@ import type { ById } from '../platform/by-id';
 
 /** Login screen: the first screen after launch. */
 export class LoginScreen {
+  readonly content: Locator;
   readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
 
   constructor(byId: ById) {
-    this.usernameInput = byId('test-Username');
-    this.passwordInput = byId('test-Password');
-    this.loginButton = byId('test-LOGIN');
+    this.content = byId('test-Login');
+    this.usernameInput = byId('test-Username', this.content);
+    this.passwordInput = byId('test-Password', this.content);
+    this.loginButton = byId('test-LOGIN', this.content);
   }
 
   /**

@@ -11,4 +11,9 @@ export class CheckoutCompleteScreen {
     this.content = byId('test-CHECKOUT: COMPLETE!');
     this.thankYouMessage = this.content.getByText(/^THANK YOU FOR YOU/);
   }
+
+  /** Waits until the order confirmation is showing. */
+  async waitUntilShown(): Promise<void> {
+    await this.content.waitFor({ state: 'visible' });
+  }
 }

@@ -26,7 +26,8 @@ test.describe('Checkout', () => {
       await shoppingFlow.addToCart(products.backpack);
       await shoppingFlow.openCart();
 
-      // When a new customer enters valid details
+      // When a new customer checks out with valid details
+      await checkoutFlow.startCheckout();
       await checkoutFlow.enterCustomerDetails(newCustomer);
 
       // Then the overview shows the Backpack's price as the item total

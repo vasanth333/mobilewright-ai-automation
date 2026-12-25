@@ -87,8 +87,11 @@ export const test = base.extend<Fixtures>({
   shoppingFlow: async ({ productsScreen, header, cartScreen }, use) => {
     await use(new ShoppingFlow(productsScreen, header, cartScreen));
   },
-  checkoutFlow: async ({ cartScreen, checkoutInfoScreen, checkoutOverviewScreen, screen }, use) => {
-    await use(new CheckoutFlow(cartScreen, checkoutInfoScreen, checkoutOverviewScreen, screen));
+  checkoutFlow: async (
+    { cartScreen, checkoutInfoScreen, checkoutOverviewScreen, checkoutCompleteScreen, screen },
+    use,
+  ) => {
+    await use(new CheckoutFlow(cartScreen, checkoutInfoScreen, checkoutOverviewScreen, checkoutCompleteScreen, screen));
   },
   // Logs in through the screens: the app has no backend to shortcut (SPEC §9).
   loggedIn: async ({ loginFlow, productsScreen, users }, use) => {

@@ -46,7 +46,8 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 | D28 | Test data format | Typed TypeScript files (`users.ts`, `products.ts`, `customers.ts`), not JSON. The public password `secret_sauce` stays in `users.ts`; it is not a real secret | The compiler checks the data, so no runtime check and no extra dependency are needed |
 | D29 | Device logs | On failure, a fixture attaches device logs using `adb logcat` (Android) or `xcrun simctl spawn <id> log show` (iOS). The platform-specific code lives in `src/platform/`, next to `byId()` | Mobilewright 1.3.0 has no device-log API; `src/platform/` stays the only code that knows the platform difference |
 | D30 | Phase 2 cut short | Phase 2 ends with AUTH-01 and CHK-01. The rest of D15 and D25 (about 28 tests) moves to "Later". Phase 3 starts now. CHK-01 must still meet D24 (3 runs in a row on both platforms) | Your instruction (2026-12-25): the checkout flow is enough coverage for now, and the agents can generate the remaining tests in phase 3 |
-| D31 | Locator and wait skill | `.claude/skills/locators-and-waits/SKILL.md`: locator order, container scoping, repeated items, finding IDs with MCP, the wait patterns, and a checklist for fixing flaky locators. It changes no files; Claude and the Generator, Healer and Explorer agents load it. It teaches Mobilewright's own waits and adds no wait helper | Your instruction (2026-12-25). One shared skill instead of the same rules copied into each agent |
+| D31 | Locator and wait skill (superseded by D32; `locators-and-waits` removed 2026-12-25) | `.claude/skills/locators-and-waits/SKILL.md`: locator order, container scoping, repeated items, finding IDs with MCP, the wait patterns, and a checklist for fixing flaky locators. It changes no files; Claude and the Generator, Healer and Explorer agents load it. It teaches Mobilewright's own waits and adds no wait helper | Your instruction (2026-12-25). One shared skill instead of the same rules copied into each agent |
+| D32 | Locator and wait skills, enforced | Two skills replace D31: `.claude/skills/locator-strategy/` (choose, prove with `toHaveCount(1)` on both platforms, score STRONG/OK/WEAK) and `.claude/skills/wait-strategy/` (wait for what the user sees; flaky steps proven with `--repeat-each=10 --retries=0` on both platforms). ESLint enforces them in `src/` and `tests/`: no sleeps (including Mobilewright's `sleep`), no `getBy*` outside `src/platform`, `src/screens` and `src/components`, no `nth`/`first`/`last` without a disable comment with a reason, no read-once state calls (`isVisible`, `count`, `exists`, `is*`). `tests/health/locators.spec.ts` (`@health`, `npm run test:health`) checks every key locator matches exactly one element on both platforms. WEAK locators are listed in §13 with reason, owner and review date, and need your approval | Your instruction (2026-12-25). Audit on both devices found `test-Cart` matching 2–5 elements on Android |
 
 ## 3. App under test
 
@@ -292,7 +293,7 @@ Not in phase 2: drag-and-drop to cart and the menu extras (web view, about, rese
 
 ## 13. Claude Code integration (phase 3)
 
-- Agents: Explorer, Planner, Generator, Healer. Execution is a skill (D3). Locator and wait rules are a shared skill (D31) that the agents load.
+- Agents: Explorer, Planner, Generator, Healer. Execution is a skill (D3). Locator and wait rules are two shared skills (D32) that the agents load.
 
 What each may change (D16):
 
@@ -303,7 +304,7 @@ What each may change (D16):
 | Generator | `tests/`, `src/screens/`, `src/components/`, `src/flows/`, `src/data/` | Fixtures, config, `byId()` |
 | Healer | `src/screens/`, `src/components/`, `src/flows/` (IDs and waits only) | Tests and assertions |
 | Execution skill | Nothing (runs tests, opens reports) | Any file |
-| `locators-and-waits` skill (D31) | Nothing (guidance only) | Any file |
+| `locator-strategy` and `wait-strategy` skills (D32) | Nothing (guidance only) | Any file |
 
 - No agent changes `config/`, `src/fixtures/`, `src/platform/by-id.ts`, `mobilewright.config.ts`, `package.json`, the lockfile or `CLAUDE.md`.
 - No agent commits, pushes or installs packages.
@@ -312,6 +313,16 @@ What each may change (D16):
 - Never put MCP element references or coordinates in tests.
 - The Healer proposes fixes and never weakens an assertion. A person reviews every AI change before merge.
 - `CLAUDE.md` says this project's screens, flows and fixtures take priority over Mobilewright's inline-step style.
+
+### Weak locators (D32)
+
+Approved exceptions. Each one is checked by `npm run test:health` where it can be. Owner: vasanth333. Review date: 2027-01-25.
+
+| Locator | Why WEAK | Android / iOS matches | Planned fix | ID to ask developers for |
+|---|---|---|---|---|
+| `Header.cartButton` (`byId('test-Cart')`, unscoped) | Every stacked screen has its own header with the same ID. Relies on the first match; on Android the tree order is not the stack order (after checkout the Info screen's header comes first). Taps work only because all headers sit at the same place | 1 on Products, 2–5 on later screens / 1 | Scope to the current screen once an ID exists; until then the health test checks it on Products only | A unique ID per screen header, or `test-Cart` only on the top screen |
+| `CheckoutOverviewScreen.itemTotal` (`getByText(/^Item total:/)`) | No ID; text only, anchored on the fixed part because the price changes | 1 / 1 | Switch to `byId()` when the ID exists | `test-Item total` |
+| `CheckoutCompleteScreen.thankYouMessage` (`getByText(/^THANK YOU FOR YOU/)`) | No ID; text only, and the app misspells it ("THANK YOU FOR YOU ORDER"), so a copy fix breaks it | 1 / 1 | Switch to `byId()` when the ID exists | `test-Thank you` |
 
 ## 14. Project documents
 

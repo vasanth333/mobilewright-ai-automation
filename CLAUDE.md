@@ -14,6 +14,7 @@ npm run test:android                          # Android tests
 npm run test:ios                              # iOS tests
 npm run test:all                              # Android then iOS, one report (also: npm test)
 npm run test:smoke                            # @smoke tests, Android then iOS
+npm run test:health                           # @health: every key locator matches one element, Android then iOS
 npm run lint                                  # ESLint (missing awaits, test.only, wrong imports)
 npm run format                                # Prettier (format:check to only check)
 npm run typecheck                             # tsc --noEmit
@@ -39,7 +40,7 @@ tests/           auth, catalog, cart, checkout, e2e
 scripts/         test-all.sh (Android then iOS), record.sh + make-recordings.sh (videos)
 apps/            git-ignored app files
 recordings/      git-ignored, latest recorded run only
-.claude/skills/  locators-and-waits (SPEC D31)
+.claude/skills/  locator-strategy, wait-strategy (SPEC D32)
 ```
 
 ## Layer rules
@@ -60,7 +61,7 @@ recordings/      git-ignored, latest recorded run only
 
 ## Locators and assertions
 
-Full guide with examples: the `locators-and-waits` skill (SPEC D31).
+Full guides: the `locator-strategy` and `wait-strategy` skills (SPEC D32). Lint enforces the rules below. Weak locators: SPEC §13.
 
 - Locator order: `byId()`, then role and name, then text. No coordinates. Avoid `nth()`: filter repeated items by content.
 - Earlier screens stay in the tree, so screens search inside their own container (`byId(id, within)`) and wait for it.
