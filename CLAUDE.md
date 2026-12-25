@@ -42,7 +42,7 @@ apps/            git-ignored app files
 recordings/      git-ignored, latest recorded run only
 .claude/skills/  locator-strategy, wait-strategy (SPEC D32), add-test (SPEC D35)
 .claude/agents/  healer (D33; guard in .claude/hooks/), reviewer (D34), explorer (D36), planner (D37)
-.claude/hooks/   healer-guard (D33), lint-on-edit (D38), privacy-guard (D39); both registered in .claude/settings.json
+.claude/hooks/   healer-guard (D33), lint-on-edit (D38), privacy-guard (D39), protected-files-guard (D40); all three registered in .claude/settings.json
 docs/exploration/  approved Explorer reports, one per feature (SPEC D36)
 ```
 
