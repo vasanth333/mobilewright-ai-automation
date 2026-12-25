@@ -18,7 +18,7 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 |---|---|---|---|
 | D1 | Sauce Labs | Later phase. Only local runs are built now | No confirmed Real Device Access API; avoids the Sauce driver version lock for now |
 | D2 | Purpose | Portfolio | Public, deprecated demo app with no real backend |
-| D3 | Claude Code | 4 agents (Explorer, Planner, Generator, Healer) and Execution as a skill | Running tests is a fixed set of commands; a skill does that reliably |
+| D3 | Claude Code | 4 agents (Explorer, Planner, Reviewer, Healer) and Execution as a skill. The Reviewer replaced the Generator (D34) | Running tests is a fixed set of commands; a skill does that reliably |
 | D4 | Architecture | `requirements.md` section 6, confirmed as written | Checked against Mobilewright 1.3.0; nothing conflicts |
 | D5 | Devices | Tests use devices that are already running. A missing device stops the run with a clear error | Faster runs, simpler debugging |
 | D6 | App files | `apps/` is git-ignored. The README has the download command | Public files; keeps about 40 MB of binaries out of Git |
@@ -48,6 +48,7 @@ Purpose: **portfolio**. The code, README and Allure report must be clean enough 
 | D30 | Phase 2 cut short | Phase 2 ends with AUTH-01 and CHK-01. The rest of D15 and D25 (about 28 tests) moves to "Later". Phase 3 starts now. CHK-01 must still meet D24 (3 runs in a row on both platforms) | Your instruction (2026-12-25): the checkout flow is enough coverage for now, and the agents can generate the remaining tests in phase 3 |
 | D31 | Locator and wait skill (superseded by D32; `locators-and-waits` removed 2026-12-25) | `.claude/skills/locators-and-waits/SKILL.md`: locator order, container scoping, repeated items, finding IDs with MCP, the wait patterns, and a checklist for fixing flaky locators. It changes no files; Claude and the Generator, Healer and Explorer agents load it. It teaches Mobilewright's own waits and adds no wait helper | Your instruction (2026-12-25). One shared skill instead of the same rules copied into each agent |
 | D32 | Locator and wait skills, enforced | Two skills replace D31: `.claude/skills/locator-strategy/` (choose, prove with `toHaveCount(1)` on both platforms, score STRONG/OK/WEAK) and `.claude/skills/wait-strategy/` (wait for what the user sees; flaky steps proven with `--repeat-each=10 --retries=0` on both platforms). ESLint enforces them in `src/` and `tests/`: no sleeps (including Mobilewright's `sleep`), no `getBy*` outside `src/platform`, `src/screens` and `src/components`, no `nth`/`first`/`last` without a disable comment with a reason, no read-once state calls (`isVisible`, `count`, `exists`, `is*`). `tests/health/locators.spec.ts` (`@health`, `npm run test:health`) checks every key locator matches exactly one element on both platforms. WEAK locators are listed in §13 with reason, owner and review date, and need your approval | Your instruction (2026-12-25). Audit on both devices found `test-Cart` matching 2–5 elements on Android |
+| D34 | Reviewer agent, replaces the Generator | `.claude/agents/reviewer.md` reviews new or changed tests, screens and flows against their requirement, after writing and before committing. Input: changed paths, the diff and the requirement ID, without the author's reasons. It checks, in order: can the test pass with the feature broken; does it cover the whole requirement; wrong, duplicate or weak locators; wrong or missing waits; test dependencies or exposed passwords. It skips style and what ESLint catches. Report: APPROVE or CHANGES NEEDED, findings with severity, file and line, requirement ID, problem, evidence and smallest fix, and what it could not check. Tools `Read, Grep, Glob` only; preloads `locator-strategy` and `wait-strategy`. The Generator is dropped: an `add-test` skill will write tests instead (not built yet) | Your instruction (2026-12-25). An independent check before commit catches tests that cannot fail or miss part of their requirement |
 
 ## 3. App under test
 
@@ -293,7 +294,7 @@ Not in phase 2: drag-and-drop to cart and the menu extras (web view, about, rese
 
 ## 13. Claude Code integration (phase 3)
 
-- Agents: Explorer, Planner, Generator, Healer. Execution is a skill (D3). Locator and wait rules are two shared skills (D32) that the agents load.
+- Agents: Explorer, Planner, Reviewer, Healer. Execution is a skill (D3). The Reviewer replaced the Generator (D34). Locator and wait rules are two shared skills (D32) that the agents load.
 
 What each may change (D16):
 
@@ -301,7 +302,7 @@ What each may change (D16):
 |---|---|---|
 | Explorer | Nothing (read-only; may use MCP on a local device) | Any file |
 | Planner | Nothing (read-only; outputs a test plan) | Any file |
-| Generator | `tests/`, `src/screens/`, `src/components/`, `src/flows/`, `src/data/` | Fixtures, config, `byId()` |
+| Reviewer (D34) | Nothing (read-only: `Read`, `Grep`, `Glob`; no Bash, edits or MCP) | Any file |
 | Healer | `src/screens/`, `src/components/`, `src/flows/` (IDs and waits only) | Tests and assertions |
 | Execution skill | Nothing (runs tests, opens reports) | Any file |
 | `locator-strategy` and `wait-strategy` skills (D32) | Nothing (guidance only) | Any file |
